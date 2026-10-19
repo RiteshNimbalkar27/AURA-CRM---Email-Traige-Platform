@@ -21,6 +21,11 @@ data/
 node_modules/
 dist/
 .next/
+.vite/
+
+# Understand Anything temp files
+.ua/tmp/
+.ua/.trash-*/
 
 # IDE
 .vscode/settings.json

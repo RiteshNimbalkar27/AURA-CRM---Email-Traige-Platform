@@ -1,0 +1,938 @@
+{
+  "name": "aura",
+  "description": "A locally-deployed AI email operations and CRM intelligence system featuring supervised RAG-grounded email triage, ReAct agent drafting, and operator-in-the-loop approval.",
+  "languages": [
+    "css",
+    "dockerfile",
+    "html",
+    "javascript",
+    "json",
+    "markdown",
+    "python",
+    "typescript",
+    "yaml"
+  ],
+  "frameworks": [
+    "Alembic",
+    "Docker",
+    "Docker Compose",
+    "FastAPI",
+    "Pydantic",
+    "Pytest",
+    "React",
+    "SQLAlchemy",
+    "TailwindCSS",
+    "Uvicorn",
+    "Vite"
+  ],
+  "files": [
+    {
+      "path": ".env.example",
+      "language": "config",
+      "sizeLines": 39,
+      "fileCategory": "config"
+    },
+    {
+      "path": "AURA_Project_Overview.md",
+      "language": "markdown",
+      "sizeLines": 22,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "PLAN.md",
+      "language": "markdown",
+      "sizeLines": 66,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "PROJECT_FLOW_AND_ARCHITECTURE.md",
+      "language": "markdown",
+      "sizeLines": 330,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "sizeLines": 118,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "SPECIFICATION_SHEET.md",
+      "language": "markdown",
+      "sizeLines": 333,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "agent_context.md",
+      "language": "markdown",
+      "sizeLines": 224,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "backend/Dockerfile",
+      "language": "dockerfile",
+      "sizeLines": 27,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "backend/alembic.ini",
+      "language": "config",
+      "sizeLines": 41,
+      "fileCategory": "config"
+    },
+    {
+      "path": "backend/alembic/env.py",
+      "language": "python",
+      "sizeLines": 75,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/alembic/script.py.mako",
+      "language": "mako",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/alembic/versions/001_initial_schema.py",
+      "language": "python",
+      "sizeLines": 285,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/agent/__init__.py",
+      "language": "python",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/agent/react_loop.py",
+      "language": "python",
+      "sizeLines": 686,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/agent/tools/__init__.py",
+      "language": "python",
+      "sizeLines": 137,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/agent/tools/contract_stubs.py",
+      "language": "python",
+      "sizeLines": 88,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/agent/tools/draft_reply.py",
+      "language": "python",
+      "sizeLines": 268,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/agent/tools/escalate.py",
+      "language": "python",
+      "sizeLines": 165,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/agent/tools/legal_flag.py",
+      "language": "python",
+      "sizeLines": 147,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/agent/tools/search_kb.py",
+      "language": "python",
+      "sizeLines": 126,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/agent/tools/thread_history.py",
+      "language": "python",
+      "sizeLines": 202,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/agent/tools/ticket.py",
+      "language": "python",
+      "sizeLines": 122,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/api/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/api/agent_api.py",
+      "language": "python",
+      "sizeLines": 616,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/api/auth.py",
+      "language": "python",
+      "sizeLines": 102,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/api/crm_api.py",
+      "language": "python",
+      "sizeLines": 672,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/api/inbox.py",
+      "language": "python",
+      "sizeLines": 428,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/api/ingest.py",
+      "language": "python",
+      "sizeLines": 416,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/api/rag_api.py",
+      "language": "python",
+      "sizeLines": 57,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/config.py",
+      "language": "python",
+      "sizeLines": 80,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/core/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/core/security.py",
+      "language": "python",
+      "sizeLines": 106,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/database.py",
+      "language": "python",
+      "sizeLines": 56,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/intelligence/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/intelligence/classifier.py",
+      "language": "python",
+      "sizeLines": 152,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/intelligence/prefilter.py",
+      "language": "python",
+      "sizeLines": 222,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/main.py",
+      "language": "python",
+      "sizeLines": 97,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/models/__init__.py",
+      "language": "python",
+      "sizeLines": 31,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/models/agent.py",
+      "language": "python",
+      "sizeLines": 109,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/models/audit.py",
+      "language": "python",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/models/crm.py",
+      "language": "python",
+      "sizeLines": 39,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/models/email.py",
+      "language": "python",
+      "sizeLines": 57,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/models/intelligence.py",
+      "language": "python",
+      "sizeLines": 47,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/models/knowledge.py",
+      "language": "python",
+      "sizeLines": 55,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/models/user.py",
+      "language": "python",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/models/web.py",
+      "language": "python",
+      "sizeLines": 23,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/rag/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/rag/embedder.py",
+      "language": "python",
+      "sizeLines": 82,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/rag/retriever.py",
+      "language": "python",
+      "sizeLines": 173,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/schemas/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/schemas/auth.py",
+      "language": "python",
+      "sizeLines": 27,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/schemas/ingest.py",
+      "language": "python",
+      "sizeLines": 40,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/services/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/services/gemini_adapter.py",
+      "language": "python",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/services/llm_adapter.py",
+      "language": "python",
+      "sizeLines": 391,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/services/web_enrichment.py",
+      "language": "python",
+      "sizeLines": 289,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/worker/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/worker/main.py",
+      "language": "python",
+      "sizeLines": 62,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/app/worker/tasks.py",
+      "language": "python",
+      "sizeLines": 221,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/fixtures/scenario_01_dsar.json",
+      "language": "json",
+      "sizeLines": 31,
+      "fileCategory": "config"
+    },
+    {
+      "path": "backend/fixtures/scenario_02_ransomware.json",
+      "language": "json",
+      "sizeLines": 29,
+      "fileCategory": "config"
+    },
+    {
+      "path": "backend/fixtures/scenario_03_misinformation.json",
+      "language": "json",
+      "sizeLines": 32,
+      "fileCategory": "config"
+    },
+    {
+      "path": "backend/fixtures/scenario_04_reputation_crisis.json",
+      "language": "json",
+      "sizeLines": 35,
+      "fileCategory": "config"
+    },
+    {
+      "path": "backend/fixtures/scenario_05_conflicting_signals.json",
+      "language": "json",
+      "sizeLines": 42,
+      "fileCategory": "config"
+    },
+    {
+      "path": "backend/kb_documents/api_limits_and_deprecations.md",
+      "language": "markdown",
+      "sizeLines": 45,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "backend/kb_documents/escalation_ownership_matrix.md",
+      "language": "markdown",
+      "sizeLines": 43,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "backend/kb_documents/gdpr_hipaa_soc2_data_residency.md",
+      "language": "markdown",
+      "sizeLines": 39,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "backend/kb_documents/pricing_tiers_and_discounts.md",
+      "language": "markdown",
+      "sizeLines": 42,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "backend/kb_documents/refunds_and_retention_offers.md",
+      "language": "markdown",
+      "sizeLines": 34,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "backend/kb_documents/sla_and_credits.md",
+      "language": "markdown",
+      "sizeLines": 41,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "backend/pytest.ini",
+      "language": "config",
+      "sizeLines": 3,
+      "fileCategory": "config"
+    },
+    {
+      "path": "backend/requirements.txt",
+      "language": "txt",
+      "sizeLines": 52,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "backend/scripts/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/scripts/seed.py",
+      "language": "python",
+      "sizeLines": 138,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/scripts/seed_kb.py",
+      "language": "python",
+      "sizeLines": 218,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/tests/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/tests/conftest.py",
+      "language": "python",
+      "sizeLines": 229,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/tests/test_scenarios.py",
+      "language": "python",
+      "sizeLines": 675,
+      "fileCategory": "code"
+    },
+    {
+      "path": "backend/tests/test_smoke.py",
+      "language": "python",
+      "sizeLines": 89,
+      "fileCategory": "code"
+    },
+    {
+      "path": "brainstorm.md",
+      "language": "markdown",
+      "sizeLines": 66,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "decisions.md",
+      "language": "markdown",
+      "sizeLines": 202,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "dev.md",
+      "language": "markdown",
+      "sizeLines": 167,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docker-compose.dev.yml",
+      "language": "yaml",
+      "sizeLines": 32,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "docker-compose.yml",
+      "language": "yaml",
+      "sizeLines": 80,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "frontend/Dockerfile",
+      "language": "dockerfile",
+      "sizeLines": 17,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "frontend/index.html",
+      "language": "html",
+      "sizeLines": 13,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "frontend/nginx.conf",
+      "language": "conf",
+      "sizeLines": 23,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/package.json",
+      "language": "json",
+      "sizeLines": 36,
+      "fileCategory": "config"
+    },
+    {
+      "path": "frontend/postcss.config.js",
+      "language": "javascript",
+      "sizeLines": 6,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/App.tsx",
+      "language": "typescript",
+      "sizeLines": 28,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/api/client.ts",
+      "language": "typescript",
+      "sizeLines": 362,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/Layout.tsx",
+      "language": "typescript",
+      "sizeLines": 76,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/components/ProtectedRoute.tsx",
+      "language": "typescript",
+      "sizeLines": 21,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/hooks/useAuth.ts",
+      "language": "typescript",
+      "sizeLines": 63,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/index.css",
+      "language": "css",
+      "sizeLines": 3,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "frontend/src/main.tsx",
+      "language": "typescript",
+      "sizeLines": 25,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/pages/Analytics.tsx",
+      "language": "typescript",
+      "sizeLines": 295,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/pages/Login.tsx",
+      "language": "typescript",
+      "sizeLines": 102,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/pages/MissionControl.tsx",
+      "language": "typescript",
+      "sizeLines": 327,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/src/pages/ThreadWorkspace.tsx",
+      "language": "typescript",
+      "sizeLines": 592,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/tailwind.config.js",
+      "language": "javascript",
+      "sizeLines": 11,
+      "fileCategory": "code"
+    },
+    {
+      "path": "frontend/tsconfig.json",
+      "language": "json",
+      "sizeLines": 20,
+      "fileCategory": "config"
+    },
+    {
+      "path": "frontend/vite.config.ts",
+      "language": "typescript",
+      "sizeLines": 19,
+      "fileCategory": "code"
+    },
+    {
+      "path": "progress.md",
+      "language": "markdown",
+      "sizeLines": 356,
+      "fileCategory": "docs"
+    }
+  ],
+  "totalFiles": 105,
+  "filteredByIgnore": 0,
+  "estimatedComplexity": "moderate",
+  "importMap": {
+    ".env.example": [],
+    "AURA_Project_Overview.md": [],
+    "PLAN.md": [],
+    "PROJECT_FLOW_AND_ARCHITECTURE.md": [],
+    "README.md": [],
+    "SPECIFICATION_SHEET.md": [],
+    "agent_context.md": [],
+    "backend/Dockerfile": [],
+    "backend/alembic.ini": [],
+    "backend/alembic/env.py": [
+      "backend/app/database.py",
+      "backend/app/models/__init__.py"
+    ],
+    "backend/alembic/script.py.mako": [],
+    "backend/alembic/versions/001_initial_schema.py": [],
+    "backend/app/__init__.py": [],
+    "backend/app/agent/__init__.py": [
+      "backend/app/agent/react_loop.py"
+    ],
+    "backend/app/agent/react_loop.py": [
+      "backend/app/models/agent.py",
+      "backend/app/models/email.py",
+      "backend/app/rag/retriever.py",
+      "backend/app/services/llm_adapter.py"
+    ],
+    "backend/app/agent/tools/__init__.py": [
+      "backend/app/agent/tools/draft_reply.py",
+      "backend/app/agent/tools/escalate.py",
+      "backend/app/agent/tools/legal_flag.py",
+      "backend/app/agent/tools/search_kb.py",
+      "backend/app/agent/tools/thread_history.py",
+      "backend/app/agent/tools/ticket.py"
+    ],
+    "backend/app/agent/tools/contract_stubs.py": [],
+    "backend/app/agent/tools/draft_reply.py": [
+      "backend/app/models/agent.py",
+      "backend/app/models/email.py",
+      "backend/app/models/knowledge.py",
+      "backend/app/rag/retriever.py",
+      "backend/app/services/llm_adapter.py"
+    ],
+    "backend/app/agent/tools/escalate.py": [
+      "backend/app/models/agent.py"
+    ],
+    "backend/app/agent/tools/legal_flag.py": [
+      "backend/app/models/agent.py"
+    ],
+    "backend/app/agent/tools/search_kb.py": [
+      "backend/app/rag/retriever.py"
+    ],
+    "backend/app/agent/tools/thread_history.py": [
+      "backend/app/models/email.py",
+      "backend/app/models/intelligence.py"
+    ],
+    "backend/app/agent/tools/ticket.py": [
+      "backend/app/models/agent.py"
+    ],
+    "backend/app/api/__init__.py": [],
+    "backend/app/api/agent_api.py": [
+      "backend/app/core/security.py",
+      "backend/app/database.py",
+      "backend/app/models/agent.py",
+      "backend/app/models/email.py",
+      "backend/app/models/intelligence.py"
+    ],
+    "backend/app/api/auth.py": [
+      "backend/app/core/security.py",
+      "backend/app/database.py",
+      "backend/app/models/user.py",
+      "backend/app/schemas/auth.py"
+    ],
+    "backend/app/api/crm_api.py": [
+      "backend/app/config.py",
+      "backend/app/core/security.py",
+      "backend/app/database.py",
+      "backend/app/models/agent.py",
+      "backend/app/models/audit.py",
+      "backend/app/models/crm.py",
+      "backend/app/models/email.py",
+      "backend/app/models/intelligence.py"
+    ],
+    "backend/app/api/inbox.py": [
+      "backend/app/core/security.py",
+      "backend/app/database.py",
+      "backend/app/models/agent.py",
+      "backend/app/models/crm.py",
+      "backend/app/models/email.py",
+      "backend/app/models/intelligence.py"
+    ],
+    "backend/app/api/ingest.py": [
+      "backend/app/config.py",
+      "backend/app/core/security.py",
+      "backend/app/database.py",
+      "backend/app/models/email.py",
+      "backend/app/schemas/ingest.py"
+    ],
+    "backend/app/api/rag_api.py": [
+      "backend/app/core/security.py",
+      "backend/app/database.py",
+      "backend/app/rag/retriever.py"
+    ],
+    "backend/app/config.py": [],
+    "backend/app/core/__init__.py": [],
+    "backend/app/core/security.py": [
+      "backend/app/config.py",
+      "backend/app/database.py"
+    ],
+    "backend/app/database.py": [
+      "backend/app/config.py"
+    ],
+    "backend/app/intelligence/__init__.py": [],
+    "backend/app/intelligence/classifier.py": [
+      "backend/app/intelligence/prefilter.py",
+      "backend/app/services/llm_adapter.py"
+    ],
+    "backend/app/intelligence/prefilter.py": [],
+    "backend/app/main.py": [
+      "backend/app/api/agent_api.py",
+      "backend/app/api/auth.py",
+      "backend/app/api/crm_api.py",
+      "backend/app/api/inbox.py",
+      "backend/app/api/ingest.py",
+      "backend/app/api/rag_api.py",
+      "backend/app/config.py",
+      "backend/app/database.py",
+      "backend/app/models/__init__.py"
+    ],
+    "backend/app/models/__init__.py": [
+      "backend/app/models/agent.py",
+      "backend/app/models/audit.py",
+      "backend/app/models/crm.py",
+      "backend/app/models/email.py",
+      "backend/app/models/intelligence.py",
+      "backend/app/models/knowledge.py",
+      "backend/app/models/user.py",
+      "backend/app/models/web.py"
+    ],
+    "backend/app/models/agent.py": [
+      "backend/app/database.py"
+    ],
+    "backend/app/models/audit.py": [
+      "backend/app/database.py"
+    ],
+    "backend/app/models/crm.py": [
+      "backend/app/database.py"
+    ],
+    "backend/app/models/email.py": [
+      "backend/app/database.py"
+    ],
+    "backend/app/models/intelligence.py": [
+      "backend/app/database.py"
+    ],
+    "backend/app/models/knowledge.py": [
+      "backend/app/database.py"
+    ],
+    "backend/app/models/user.py": [
+      "backend/app/database.py"
+    ],
+    "backend/app/models/web.py": [
+      "backend/app/database.py"
+    ],
+    "backend/app/rag/__init__.py": [],
+    "backend/app/rag/embedder.py": [
+      "backend/app/config.py"
+    ],
+    "backend/app/rag/retriever.py": [
+      "backend/app/models/knowledge.py",
+      "backend/app/rag/embedder.py"
+    ],
+    "backend/app/schemas/__init__.py": [],
+    "backend/app/schemas/auth.py": [],
+    "backend/app/schemas/ingest.py": [],
+    "backend/app/services/__init__.py": [],
+    "backend/app/services/gemini_adapter.py": [
+      "backend/app/services/llm_adapter.py"
+    ],
+    "backend/app/services/llm_adapter.py": [
+      "backend/app/config.py"
+    ],
+    "backend/app/services/web_enrichment.py": [
+      "backend/app/config.py",
+      "backend/app/models/web.py"
+    ],
+    "backend/app/worker/__init__.py": [],
+    "backend/app/worker/main.py": [
+      "backend/app/config.py",
+      "backend/app/worker/tasks.py"
+    ],
+    "backend/app/worker/tasks.py": [
+      "backend/app/config.py",
+      "backend/app/intelligence/classifier.py",
+      "backend/app/models/email.py",
+      "backend/app/models/intelligence.py"
+    ],
+    "backend/fixtures/scenario_01_dsar.json": [],
+    "backend/fixtures/scenario_02_ransomware.json": [],
+    "backend/fixtures/scenario_03_misinformation.json": [],
+    "backend/fixtures/scenario_04_reputation_crisis.json": [],
+    "backend/fixtures/scenario_05_conflicting_signals.json": [],
+    "backend/kb_documents/api_limits_and_deprecations.md": [],
+    "backend/kb_documents/escalation_ownership_matrix.md": [],
+    "backend/kb_documents/gdpr_hipaa_soc2_data_residency.md": [],
+    "backend/kb_documents/pricing_tiers_and_discounts.md": [],
+    "backend/kb_documents/refunds_and_retention_offers.md": [],
+    "backend/kb_documents/sla_and_credits.md": [],
+    "backend/pytest.ini": [],
+    "backend/requirements.txt": [],
+    "backend/scripts/__init__.py": [],
+    "backend/scripts/seed.py": [
+      "backend/app/config.py",
+      "backend/app/core/security.py",
+      "backend/app/models/crm.py",
+      "backend/app/models/user.py"
+    ],
+    "backend/scripts/seed_kb.py": [
+      "backend/app/config.py",
+      "backend/app/models/knowledge.py"
+    ],
+    "backend/tests/__init__.py": [],
+    "backend/tests/conftest.py": [],
+    "backend/tests/test_scenarios.py": [
+      "backend/tests/conftest.py"
+    ],
+    "backend/tests/test_smoke.py": [],
+    "brainstorm.md": [],
+    "decisions.md": [],
+    "dev.md": [],
+    "docker-compose.dev.yml": [],
+    "docker-compose.yml": [],
+    "frontend/Dockerfile": [],
+    "frontend/index.html": [],
+    "frontend/nginx.conf": [],
+    "frontend/package.json": [],
+    "frontend/postcss.config.js": [],
+    "frontend/src/App.tsx": [
+      "frontend/src/components/ProtectedRoute.tsx",
+      "frontend/src/pages/Analytics.tsx",
+      "frontend/src/pages/Login.tsx",
+      "frontend/src/pages/MissionControl.tsx",
+      "frontend/src/pages/ThreadWorkspace.tsx"
+    ],
+    "frontend/src/api/client.ts": [],
+    "frontend/src/components/Layout.tsx": [
+      "frontend/src/hooks/useAuth.ts"
+    ],
+    "frontend/src/components/ProtectedRoute.tsx": [
+      "frontend/src/components/Layout.tsx",
+      "frontend/src/hooks/useAuth.ts"
+    ],
+    "frontend/src/hooks/useAuth.ts": [
+      "frontend/src/api/client.ts"
+    ],
+    "frontend/src/index.css": [],
+    "frontend/src/main.tsx": [
+      "frontend/src/App.tsx",
+      "frontend/src/index.css"
+    ],
+    "frontend/src/pages/Analytics.tsx": [
+      "frontend/src/api/client.ts"
+    ],
+    "frontend/src/pages/Login.tsx": [
+      "frontend/src/hooks/useAuth.ts"
+    ],
+    "frontend/src/pages/MissionControl.tsx": [
+      "frontend/src/api/client.ts"
+    ],
+    "frontend/src/pages/ThreadWorkspace.tsx": [
+      "frontend/src/api/client.ts"
+    ],
+    "frontend/tailwind.config.js": [],
+    "frontend/tsconfig.json": [],
+    "frontend/vite.config.ts": [],
+    "progress.md": []
+  }
+}

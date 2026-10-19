@@ -1,0 +1,5897 @@
+{
+  "version": "1.0.0",
+  "gitCommitHash": "eb7dcec738ceda4a67edda323f47a52184870edb",
+  "generatedAt": "2026-10-19T15:42:48.677Z",
+  "files": {
+    ".env.example": {
+      "filePath": ".env.example",
+      "contentHash": "f76bb2ee6052613e69cf1aee57d0bffcb719a1822cda5483a77499d8c12455be",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 40,
+      "hasStructuralAnalysis": false
+    },
+    "AURA_Project_Overview.md": {
+      "filePath": "AURA_Project_Overview.md",
+      "contentHash": "29fe7dd57109a931f32cb21fd8000b3f594c7b872ff1c19d25818ef13e87a7af",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 23,
+      "hasStructuralAnalysis": false
+    },
+    "PLAN.md": {
+      "filePath": "PLAN.md",
+      "contentHash": "702ae3fe118029836cd10d9482480900ffc2d93954e8f8a459566206df64852a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 67,
+      "hasStructuralAnalysis": false
+    },
+    "PROJECT_FLOW_AND_ARCHITECTURE.md": {
+      "filePath": "PROJECT_FLOW_AND_ARCHITECTURE.md",
+      "contentHash": "6dc51d0390fd705df5a378445534b44243d4524175bb0809283ec02b775e635f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 331,
+      "hasStructuralAnalysis": false
+    },
+    "README.md": {
+      "filePath": "README.md",
+      "contentHash": "a9c6081cb47b6820518015317d69e526760b98eaa585dc163de6f59db6ac5d1c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 119,
+      "hasStructuralAnalysis": false
+    },
+    "SPECIFICATION_SHEET.md": {
+      "filePath": "SPECIFICATION_SHEET.md",
+      "contentHash": "c5ff20d162b652ddd0af886ff2ab58868e86ffd23325cb01f300ab3a50580a71",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 334,
+      "hasStructuralAnalysis": false
+    },
+    "agent_context.md": {
+      "filePath": "agent_context.md",
+      "contentHash": "0df5d2e776bb93466be09c1a974081c79212723ee5d3e035c2eafe795790ea64",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 225,
+      "hasStructuralAnalysis": false
+    },
+    "backend/Dockerfile": {
+      "filePath": "backend/Dockerfile",
+      "contentHash": "18595e763a3a525b0d83cbe458a628388d47665285d13290304372cb492461a9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 28,
+      "hasStructuralAnalysis": false
+    },
+    "backend/alembic.ini": {
+      "filePath": "backend/alembic.ini",
+      "contentHash": "50ab97db565ce2a7876a60c4dd41c8154df4808a7c60a6405492074979701a15",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 42,
+      "hasStructuralAnalysis": false
+    },
+    "backend/alembic/env.py": {
+      "filePath": "backend/alembic/env.py",
+      "contentHash": "6dac7cba13f4402b6359a30ebf1c5dee19ef0132fb1b3fc2a7c20e4fd72a2973",
+      "functions": [
+        {
+          "name": "run_migrations_offline",
+          "params": [],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "do_run_migrations",
+          "params": [
+            "connection"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "run_async_migrations",
+          "params": [],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "run_migrations_online",
+          "params": [],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "asyncio",
+          "specifiers": [
+            "asyncio"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "logging.config",
+          "specifiers": [
+            "fileConfig"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "pool"
+          ]
+        },
+        {
+          "source": "sqlalchemy.engine",
+          "specifiers": [
+            "Connection"
+          ]
+        },
+        {
+          "source": "sqlalchemy.ext.asyncio",
+          "specifiers": [
+            "async_engine_from_config"
+          ]
+        },
+        {
+          "source": "alembic",
+          "specifiers": [
+            "context"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "app.database",
+          "specifiers": [
+            "Base"
+          ]
+        },
+        {
+          "source": "app.models",
+          "specifiers": [
+            "app.models"
+          ]
+        }
+      ],
+      "exports": [
+        "run_migrations_offline",
+        "do_run_migrations",
+        "run_async_migrations",
+        "run_migrations_online"
+      ],
+      "totalLines": 76,
+      "hasStructuralAnalysis": true
+    },
+    "backend/alembic/script.py.mako": {
+      "filePath": "backend/alembic/script.py.mako",
+      "contentHash": "7bf2f7219dc0b67446e4af549512acdcc58ebb429242b7a56bb329e37aead7f1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 27,
+      "hasStructuralAnalysis": false
+    },
+    "backend/alembic/versions/001_initial_schema.py": {
+      "filePath": "backend/alembic/versions/001_initial_schema.py",
+      "contentHash": "0389b6ecb285d362620b3ab13a05c76b93581581b7a8a17975fff09e15288fc4",
+      "functions": [
+        {
+          "name": "upgrade",
+          "params": [],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 248
+        },
+        {
+          "name": "downgrade",
+          "params": [],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 17
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "typing",
+          "specifiers": [
+            "Sequence",
+            "Union"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "sa"
+          ]
+        },
+        {
+          "source": "sqlalchemy.dialects.postgresql",
+          "specifiers": [
+            "JSONB",
+            "UUID"
+          ]
+        },
+        {
+          "source": "alembic",
+          "specifiers": [
+            "op"
+          ]
+        }
+      ],
+      "exports": [
+        "upgrade",
+        "downgrade"
+      ],
+      "totalLines": 286,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/__init__.py": {
+      "filePath": "backend/app/__init__.py",
+      "contentHash": "25bc3dd3768fa95285f80692a01fa618cc6d852be6f3c3bfcaa1a81a67ff4bf5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/agent/__init__.py": {
+      "filePath": "backend/app/agent/__init__.py",
+      "contentHash": "7ba5638fc69a010125f29d7472ffce0b6fbc9906d2270025c3bdd8e2df786446",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "app.agent.react_loop",
+          "specifiers": [
+            "run_agent"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 27,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/agent/react_loop.py": {
+      "filePath": "backend/app/agent/react_loop.py",
+      "contentHash": "471cc339fc23f606e3bffe21e68e0024e5e691c1532c0f7aa8730170da97cab4",
+      "functions": [
+        {
+          "name": "get_tool_registry",
+          "params": [
+            "db",
+            "agent_run_id",
+            "message_id",
+            "dry_run",
+            "urgency"
+          ],
+          "returnType": "dict[str, Any]",
+          "exported": true,
+          "lineCount": 107
+        },
+        {
+          "name": "_build_react_messages",
+          "params": [
+            "urgency",
+            "category",
+            "subject",
+            "body",
+            "sender_email",
+            "message_id",
+            "trace"
+          ],
+          "returnType": "list[dict]",
+          "exported": true,
+          "lineCount": 54
+        },
+        {
+          "name": "_parse_llm_decision",
+          "params": [
+            "raw"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 39
+        },
+        {
+          "name": "_execute_tool",
+          "params": [
+            "tool_name",
+            "args",
+            "registry",
+            "mode",
+            "urgency"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 90
+        },
+        {
+          "name": "run_agent",
+          "params": [
+            "message_id",
+            "classification_id",
+            "urgency",
+            "category",
+            "subject",
+            "body",
+            "sender_email",
+            "db",
+            "mode"
+          ],
+          "returnType": "AgentRun",
+          "exported": true,
+          "lineCount": 241
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "re",
+          "specifiers": [
+            "re"
+          ]
+        },
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "sqlalchemy.ext.asyncio",
+          "specifiers": [
+            "AsyncSession"
+          ]
+        },
+        {
+          "source": "app.models.agent",
+          "specifiers": [
+            "AgentRun",
+            "Draft",
+            "Escalation",
+            "LegalFlag",
+            "Ticket"
+          ]
+        },
+        {
+          "source": "app.models.email",
+          "specifiers": [
+            "Message",
+            "Thread"
+          ]
+        },
+        {
+          "source": "app.services.llm_adapter",
+          "specifiers": [
+            "LLMError",
+            "get_llm_adapter"
+          ]
+        },
+        {
+          "source": "app.rag.retriever",
+          "specifiers": [
+            "retrieve_and_record"
+          ]
+        }
+      ],
+      "exports": [
+        "get_tool_registry",
+        "_build_react_messages",
+        "_parse_llm_decision",
+        "_execute_tool",
+        "run_agent"
+      ],
+      "totalLines": 687,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/agent/tools/__init__.py": {
+      "filePath": "backend/app/agent/tools/__init__.py",
+      "contentHash": "0e17222cc129ba4752a849342f09d1e867137d05951454ae29db55e2982b0011",
+      "functions": [
+        {
+          "name": "get_tool_registry",
+          "params": [
+            "db",
+            "agent_run_id",
+            "message_id",
+            "dry_run",
+            "urgency"
+          ],
+          "returnType": "dict[str, Callable]",
+          "exported": true,
+          "lineCount": 88
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Callable"
+          ]
+        },
+        {
+          "source": "sqlalchemy.ext.asyncio",
+          "specifiers": [
+            "AsyncSession"
+          ]
+        },
+        {
+          "source": "app.agent.tools.draft_reply",
+          "specifiers": [
+            "make_draft_reply"
+          ]
+        },
+        {
+          "source": "app.agent.tools.escalate",
+          "specifiers": [
+            "make_escalate_to_human"
+          ]
+        },
+        {
+          "source": "app.agent.tools.legal_flag",
+          "specifiers": [
+            "make_flag_for_legal"
+          ]
+        },
+        {
+          "source": "app.agent.tools.search_kb",
+          "specifiers": [
+            "make_search_knowledge_base"
+          ]
+        },
+        {
+          "source": "app.agent.tools.thread_history",
+          "specifiers": [
+            "make_get_thread_history"
+          ]
+        },
+        {
+          "source": "app.agent.tools.ticket",
+          "specifiers": [
+            "make_create_internal_ticket"
+          ]
+        }
+      ],
+      "exports": [
+        "get_tool_registry"
+      ],
+      "totalLines": 138,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/agent/tools/contract_stubs.py": {
+      "filePath": "backend/app/agent/tools/contract_stubs.py",
+      "contentHash": "33fe8f2d0caa012874e5761f6c1202bf13847e43398cf6f214ee0ca622f2c99a",
+      "functions": [
+        {
+          "name": "get_contact_profile",
+          "params": [
+            "email"
+          ],
+          "returnType": "dict[str, Any]",
+          "exported": true,
+          "lineCount": 28
+        },
+        {
+          "name": "check_account_status",
+          "params": [
+            "email"
+          ],
+          "returnType": "dict[str, Any]",
+          "exported": true,
+          "lineCount": 29
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        }
+      ],
+      "exports": [
+        "get_contact_profile",
+        "check_account_status"
+      ],
+      "totalLines": 89,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/agent/tools/draft_reply.py": {
+      "filePath": "backend/app/agent/tools/draft_reply.py",
+      "contentHash": "35bb03bef18ae9dea866d8515b28f1e9261d1655ccc479d7facec168e0ffff18",
+      "functions": [
+        {
+          "name": "make_draft_reply",
+          "params": [
+            "db",
+            "agent_run_id",
+            "message_id",
+            "dry_run",
+            "urgency"
+          ],
+          "exported": true,
+          "lineCount": 223
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "select"
+          ]
+        },
+        {
+          "source": "sqlalchemy.ext.asyncio",
+          "specifiers": [
+            "AsyncSession"
+          ]
+        },
+        {
+          "source": "app.models.agent",
+          "specifiers": [
+            "Draft"
+          ]
+        },
+        {
+          "source": "app.models.email",
+          "specifiers": [
+            "Message"
+          ]
+        },
+        {
+          "source": "app.models.knowledge",
+          "specifiers": [
+            "KBChunk",
+            "KBDocument"
+          ]
+        },
+        {
+          "source": "app.rag.retriever",
+          "specifiers": [
+            "retrieve_and_record",
+            "retrieve_chunks"
+          ]
+        },
+        {
+          "source": "app.services.llm_adapter",
+          "specifiers": [
+            "get_llm_adapter"
+          ]
+        }
+      ],
+      "exports": [
+        "make_draft_reply"
+      ],
+      "totalLines": 269,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/agent/tools/escalate.py": {
+      "filePath": "backend/app/agent/tools/escalate.py",
+      "contentHash": "8d0da659d715d4a9bece237ee283c9f82c5aa48c1ead8e5bb394cb088f3bd52d",
+      "functions": [
+        {
+          "name": "make_escalate_to_human",
+          "params": [
+            "db",
+            "agent_run_id",
+            "message_id",
+            "dry_run"
+          ],
+          "exported": true,
+          "lineCount": 134
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "sqlalchemy.ext.asyncio",
+          "specifiers": [
+            "AsyncSession"
+          ]
+        },
+        {
+          "source": "app.models.agent",
+          "specifiers": [
+            "Escalation"
+          ]
+        }
+      ],
+      "exports": [
+        "make_escalate_to_human"
+      ],
+      "totalLines": 166,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/agent/tools/legal_flag.py": {
+      "filePath": "backend/app/agent/tools/legal_flag.py",
+      "contentHash": "0f79bc4a418c094dfa4bc03164461b9a515fa7cd27e2742966000913de4a8c70",
+      "functions": [
+        {
+          "name": "make_flag_for_legal",
+          "params": [
+            "db",
+            "agent_run_id",
+            "message_id",
+            "dry_run"
+          ],
+          "exported": true,
+          "lineCount": 117
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "sqlalchemy.ext.asyncio",
+          "specifiers": [
+            "AsyncSession"
+          ]
+        },
+        {
+          "source": "app.models.agent",
+          "specifiers": [
+            "LegalFlag"
+          ]
+        }
+      ],
+      "exports": [
+        "make_flag_for_legal"
+      ],
+      "totalLines": 148,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/agent/tools/search_kb.py": {
+      "filePath": "backend/app/agent/tools/search_kb.py",
+      "contentHash": "f4df1f8ad5706c1c618a9c903050cb5afd3ff71ec2bf4e3c2db095da171a0e3a",
+      "functions": [
+        {
+          "name": "make_search_knowledge_base",
+          "params": [
+            "db",
+            "agent_run_id",
+            "message_id",
+            "dry_run"
+          ],
+          "exported": true,
+          "lineCount": 101
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "sqlalchemy.ext.asyncio",
+          "specifiers": [
+            "AsyncSession"
+          ]
+        },
+        {
+          "source": "app.rag.retriever",
+          "specifiers": [
+            "retrieve_and_record",
+            "retrieve_chunks"
+          ]
+        }
+      ],
+      "exports": [
+        "make_search_knowledge_base"
+      ],
+      "totalLines": 127,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/agent/tools/thread_history.py": {
+      "filePath": "backend/app/agent/tools/thread_history.py",
+      "contentHash": "7780c9957b10167a1eddd79b8f80f8a669e0f55b3bd8dad6f1eafdaa12d2dc2b",
+      "functions": [
+        {
+          "name": "make_get_thread_history",
+          "params": [
+            "db",
+            "agent_run_id",
+            "message_id",
+            "dry_run"
+          ],
+          "exported": true,
+          "lineCount": 165
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "collections",
+          "specifiers": [
+            "defaultdict"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "select"
+          ]
+        },
+        {
+          "source": "sqlalchemy.ext.asyncio",
+          "specifiers": [
+            "AsyncSession"
+          ]
+        },
+        {
+          "source": "app.models.email",
+          "specifiers": [
+            "Message",
+            "Thread"
+          ]
+        },
+        {
+          "source": "app.models.intelligence",
+          "specifiers": [
+            "Classification"
+          ]
+        }
+      ],
+      "exports": [
+        "make_get_thread_history"
+      ],
+      "totalLines": 203,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/agent/tools/ticket.py": {
+      "filePath": "backend/app/agent/tools/ticket.py",
+      "contentHash": "d6a672ebddf59154c35d4bcc7b1e5cadd40c195e750980d64c3ec368f96a5c13",
+      "functions": [
+        {
+          "name": "make_create_internal_ticket",
+          "params": [
+            "db",
+            "agent_run_id",
+            "message_id",
+            "dry_run"
+          ],
+          "exported": true,
+          "lineCount": 101
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "sqlalchemy.ext.asyncio",
+          "specifiers": [
+            "AsyncSession"
+          ]
+        },
+        {
+          "source": "app.models.agent",
+          "specifiers": [
+            "Ticket"
+          ]
+        }
+      ],
+      "exports": [
+        "make_create_internal_ticket"
+      ],
+      "totalLines": 123,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/api/__init__.py": {
+      "filePath": "backend/app/api/__init__.py",
+      "contentHash": "ef1b8fb383200e53a738166d9775a04ca4473437cd6aa6c2b529f667478bb7cd",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/api/agent_api.py": {
+      "filePath": "backend/app/api/agent_api.py",
+      "contentHash": "a15cd4caa221f4a4c106e3691f6a5f32a0df974b5e0cc84f5d33168295dd0a4e",
+      "functions": [
+        {
+          "name": "_require_operator_or_supervisor",
+          "params": [
+            "current_user"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "trigger_agent_run",
+          "params": [
+            "message_id",
+            "body",
+            "db",
+            "current_user"
+          ],
+          "returnType": "AgentRunResponse",
+          "exported": true,
+          "lineCount": 96
+        },
+        {
+          "name": "get_agent_run",
+          "params": [
+            "agent_run_id",
+            "db",
+            "current_user"
+          ],
+          "returnType": "AgentRunDetailResponse",
+          "exported": true,
+          "lineCount": 48
+        },
+        {
+          "name": "update_draft",
+          "params": [
+            "draft_id",
+            "body",
+            "db",
+            "current_user"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 66
+        },
+        {
+          "name": "approve_draft",
+          "params": [
+            "draft_id",
+            "db",
+            "current_user"
+          ],
+          "returnType": "DraftApproveResponse",
+          "exported": true,
+          "lineCount": 76
+        },
+        {
+          "name": "list_tickets",
+          "params": [
+            "db",
+            "current_user",
+            "status_filter",
+            "assignee_queue",
+            "limit",
+            "offset"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 43
+        },
+        {
+          "name": "list_escalations",
+          "params": [
+            "db",
+            "current_user",
+            "status_filter",
+            "queue",
+            "priority",
+            "limit",
+            "offset"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 49
+        },
+        {
+          "name": "list_legal_flags",
+          "params": [
+            "db",
+            "current_user",
+            "legal_status",
+            "issue_type",
+            "limit",
+            "offset"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 44
+        }
+      ],
+      "classes": [
+        {
+          "name": "AgentRunRequest",
+          "methods": [],
+          "properties": [
+            "mode"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "AgentRunResponse",
+          "methods": [],
+          "properties": [
+            "agent_run_id",
+            "mode",
+            "outcome",
+            "tool_calls_count",
+            "trace",
+            "created_at"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "AgentRunDetailResponse",
+          "methods": [],
+          "properties": [
+            "agent_run_id",
+            "message_id",
+            "classification_id",
+            "mode",
+            "outcome",
+            "tool_calls_count",
+            "trace",
+            "created_at"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "DraftUpdateRequest",
+          "methods": [],
+          "properties": [
+            "body"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "DraftApproveResponse",
+          "methods": [],
+          "properties": [
+            "draft_id",
+            "status",
+            "approved_by",
+            "approved_at",
+            "message"
+          ],
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime",
+            "timezone"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Annotated",
+            "Literal"
+          ]
+        },
+        {
+          "source": "fastapi",
+          "specifiers": [
+            "APIRouter",
+            "Depends",
+            "HTTPException",
+            "Query",
+            "status"
+          ]
+        },
+        {
+          "source": "pydantic",
+          "specifiers": [
+            "BaseModel",
+            "Field"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "desc",
+            "select"
+          ]
+        },
+        {
+          "source": "sqlalchemy.ext.asyncio",
+          "specifiers": [
+            "AsyncSession"
+          ]
+        },
+        {
+          "source": "app.core.security",
+          "specifiers": [
+            "get_current_user"
+          ]
+        },
+        {
+          "source": "app.database",
+          "specifiers": [
+            "get_db"
+          ]
+        },
+        {
+          "source": "app.models.agent",
+          "specifiers": [
+            "AgentRun",
+            "Draft",
+            "Escalation",
+            "LegalFlag",
+            "Ticket"
+          ]
+        },
+        {
+          "source": "app.models.email",
+          "specifiers": [
+            "Message"
+          ]
+        },
+        {
+          "source": "app.models.intelligence",
+          "specifiers": [
+            "Classification"
+          ]
+        }
+      ],
+      "exports": [
+        "_require_operator_or_supervisor",
+        "AgentRunRequest",
+        "AgentRunResponse",
+        "AgentRunDetailResponse",
+        "DraftUpdateRequest",
+        "DraftApproveResponse",
+        "trigger_agent_run",
+        "get_agent_run",
+        "update_draft",
+        "approve_draft",
+        "list_tickets",
+        "list_escalations",
+        "list_legal_flags"
+      ],
+      "totalLines": 617,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/api/auth.py": {
+      "filePath": "backend/app/api/auth.py",
+      "contentHash": "f9219835e8a51c7f9623c264dcb91099e5fd24c9a110bb3c94215915dc7c9021",
+      "functions": [
+        {
+          "name": "login",
+          "params": [
+            "request",
+            "db"
+          ],
+          "returnType": "TokenResponse",
+          "exported": true,
+          "lineCount": 56
+        },
+        {
+          "name": "logout",
+          "params": [],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "get_me",
+          "params": [
+            "current_user"
+          ],
+          "returnType": "UserResponse",
+          "exported": true,
+          "lineCount": 12
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "typing",
+          "specifiers": [
+            "Annotated"
+          ]
+        },
+        {
+          "source": "fastapi",
+          "specifiers": [
+            "APIRouter",
+            "Depends",
+            "HTTPException",
+            "Request",
+            "status"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "select"
+          ]
+        },
+        {
+          "source": "sqlalchemy.ext.asyncio",
+          "specifiers": [
+            "AsyncSession"
+          ]
+        },
+        {
+          "source": "app.core.security",
+          "specifiers": [
+            "create_access_token",
+            "get_current_user",
+            "verify_password"
+          ]
+        },
+        {
+          "source": "app.database",
+          "specifiers": [
+            "get_db"
+          ]
+        },
+        {
+          "source": "app.models.user",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "app.schemas.auth",
+          "specifiers": [
+            "LoginRequest",
+            "TokenResponse",
+            "UserResponse"
+          ]
+        }
+      ],
+      "exports": [
+        "login",
+        "logout",
+        "get_me"
+      ],
+      "totalLines": 103,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/api/crm_api.py": {
+      "filePath": "backend/app/api/crm_api.py",
+      "contentHash": "61b677c728dab0e250439f53d1acfda9ff71ff659948b54f22d22fe8ce6e8485",
+      "functions": [
+        {
+          "name": "_require_supervisor",
+          "params": [
+            "current_user"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "_cutoff_utc",
+          "params": [
+            "days"
+          ],
+          "returnType": "datetime",
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "get_contact",
+          "params": [
+            "email",
+            "db",
+            "current_user"
+          ],
+          "returnType": "dict[str, Any]",
+          "exported": true,
+          "lineCount": 74
+        },
+        {
+          "name": "update_contact_status",
+          "params": [
+            "email",
+            "body",
+            "db",
+            "current_user"
+          ],
+          "returnType": "dict[str, Any]",
+          "exported": true,
+          "lineCount": 56
+        },
+        {
+          "name": "get_sentiment_trend",
+          "params": [
+            "db",
+            "current_user",
+            "days",
+            "contact_email"
+          ],
+          "returnType": "dict[str, Any]",
+          "exported": true,
+          "lineCount": 69
+        },
+        {
+          "name": "get_category_breakdown",
+          "params": [
+            "db",
+            "current_user",
+            "days"
+          ],
+          "returnType": "dict[str, Any]",
+          "exported": true,
+          "lineCount": 38
+        },
+        {
+          "name": "get_at_risk_accounts",
+          "params": [
+            "db",
+            "current_user"
+          ],
+          "returnType": "dict[str, Any]",
+          "exported": true,
+          "lineCount": 92
+        },
+        {
+          "name": "get_market_intelligence",
+          "params": [
+            "db",
+            "current_user",
+            "url"
+          ],
+          "returnType": "dict[str, Any]",
+          "exported": true,
+          "lineCount": 66
+        },
+        {
+          "name": "get_audit_log",
+          "params": [
+            "entity_type",
+            "entity_id",
+            "db",
+            "current_user"
+          ],
+          "returnType": "dict[str, Any]",
+          "exported": true,
+          "lineCount": 77
+        }
+      ],
+      "classes": [
+        {
+          "name": "ContactStatusUpdate",
+          "methods": [],
+          "properties": [
+            "status"
+          ],
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime",
+            "timedelta",
+            "timezone"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Annotated",
+            "Any",
+            "Literal"
+          ]
+        },
+        {
+          "source": "fastapi",
+          "specifiers": [
+            "APIRouter",
+            "Depends",
+            "HTTPException",
+            "Query",
+            "status"
+          ]
+        },
+        {
+          "source": "pydantic",
+          "specifiers": [
+            "BaseModel",
+            "Field"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "cast",
+            "Date",
+            "desc",
+            "func",
+            "select"
+          ]
+        },
+        {
+          "source": "sqlalchemy.ext.asyncio",
+          "specifiers": [
+            "AsyncSession"
+          ]
+        },
+        {
+          "source": "sqlalchemy.orm",
+          "specifiers": [
+            "selectinload"
+          ]
+        },
+        {
+          "source": "app.config",
+          "specifiers": [
+            "get_settings"
+          ]
+        },
+        {
+          "source": "app.core.security",
+          "specifiers": [
+            "get_current_user"
+          ]
+        },
+        {
+          "source": "app.database",
+          "specifiers": [
+            "get_db"
+          ]
+        },
+        {
+          "source": "app.models.agent",
+          "specifiers": [
+            "AgentRun",
+            "Draft",
+            "Escalation",
+            "LegalFlag",
+            "Ticket"
+          ]
+        },
+        {
+          "source": "app.models.audit",
+          "specifiers": [
+            "AuditLog"
+          ]
+        },
+        {
+          "source": "app.models.crm",
+          "specifiers": [
+            "Account",
+            "Contact"
+          ]
+        },
+        {
+          "source": "app.models.email",
+          "specifiers": [
+            "Thread"
+          ]
+        },
+        {
+          "source": "app.models.intelligence",
+          "specifiers": [
+            "Classification"
+          ]
+        }
+      ],
+      "exports": [
+        "_require_supervisor",
+        "_cutoff_utc",
+        "ContactStatusUpdate",
+        "get_contact",
+        "update_contact_status",
+        "get_sentiment_trend",
+        "get_category_breakdown",
+        "get_at_risk_accounts",
+        "get_market_intelligence",
+        "get_audit_log"
+      ],
+      "totalLines": 673,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/api/inbox.py": {
+      "filePath": "backend/app/api/inbox.py",
+      "contentHash": "cd362bceb349827ff0d59545075eed967819718745e73306b970f6d4ebc15041",
+      "functions": [
+        {
+          "name": "get_dashboard_stats",
+          "params": [
+            "db",
+            "current_user"
+          ],
+          "returnType": "dict[str, Any]",
+          "exported": true,
+          "lineCount": 90
+        },
+        {
+          "name": "list_threads",
+          "params": [
+            "db",
+            "current_user",
+            "queue",
+            "status",
+            "urgency",
+            "human_review",
+            "page",
+            "page_size"
+          ],
+          "returnType": "dict[str, Any]",
+          "exported": true,
+          "lineCount": 90
+        },
+        {
+          "name": "get_thread",
+          "params": [
+            "thread_id",
+            "db",
+            "current_user"
+          ],
+          "returnType": "dict[str, Any]",
+          "exported": true,
+          "lineCount": 69
+        },
+        {
+          "name": "get_message",
+          "params": [
+            "message_id",
+            "db",
+            "current_user"
+          ],
+          "returnType": "dict[str, Any]",
+          "exported": true,
+          "lineCount": 124
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime",
+            "timezone"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Annotated",
+            "Any"
+          ]
+        },
+        {
+          "source": "fastapi",
+          "specifiers": [
+            "APIRouter",
+            "Depends",
+            "HTTPException",
+            "Query",
+            "status"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "func",
+            "select"
+          ]
+        },
+        {
+          "source": "sqlalchemy.ext.asyncio",
+          "specifiers": [
+            "AsyncSession"
+          ]
+        },
+        {
+          "source": "sqlalchemy.orm",
+          "specifiers": [
+            "selectinload"
+          ]
+        },
+        {
+          "source": "app.core.security",
+          "specifiers": [
+            "get_current_user"
+          ]
+        },
+        {
+          "source": "app.database",
+          "specifiers": [
+            "get_db"
+          ]
+        },
+        {
+          "source": "app.models.agent",
+          "specifiers": [
+            "Escalation",
+            "LegalFlag",
+            "Ticket"
+          ]
+        },
+        {
+          "source": "app.models.crm",
+          "specifiers": [
+            "Contact",
+            "Account"
+          ]
+        },
+        {
+          "source": "app.models.email",
+          "specifiers": [
+            "Message",
+            "Thread"
+          ]
+        },
+        {
+          "source": "app.models.intelligence",
+          "specifiers": [
+            "Classification"
+          ]
+        }
+      ],
+      "exports": [
+        "get_dashboard_stats",
+        "list_threads",
+        "get_thread",
+        "get_message"
+      ],
+      "totalLines": 429,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/api/ingest.py": {
+      "filePath": "backend/app/api/ingest.py",
+      "contentHash": "3d0821911a671f23d5bad8bba8901f3b65b06ced44d554d23e1b01d0a47f45ef",
+      "functions": [
+        {
+          "name": "_strip_html",
+          "params": [
+            "raw"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "_normalize_subject",
+          "params": [
+            "subject"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "_get_arq_pool",
+          "params": [],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "_find_or_create_thread",
+          "params": [
+            "db",
+            "external_thread_id",
+            "reply_to_external_id",
+            "sender_email",
+            "subject"
+          ],
+          "returnType": "Thread",
+          "exported": true,
+          "lineCount": 80
+        },
+        {
+          "name": "ingest_message",
+          "params": [
+            "payload",
+            "db",
+            "current_user"
+          ],
+          "returnType": "IngestResponse",
+          "exported": true,
+          "lineCount": 149
+        },
+        {
+          "name": "get_job_status",
+          "params": [
+            "job_id",
+            "current_user"
+          ],
+          "returnType": "JobStatusResponse",
+          "exported": true,
+          "lineCount": 73
+        },
+        {
+          "name": "replay_scenario",
+          "params": [
+            "payload",
+            "current_user"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 20
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "re",
+          "specifiers": [
+            "re"
+          ]
+        },
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "timezone"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Annotated",
+            "Any"
+          ]
+        },
+        {
+          "source": "bs4",
+          "specifiers": [
+            "BeautifulSoup"
+          ]
+        },
+        {
+          "source": "fastapi",
+          "specifiers": [
+            "APIRouter",
+            "Depends",
+            "HTTPException",
+            "status"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "select"
+          ]
+        },
+        {
+          "source": "sqlalchemy.ext.asyncio",
+          "specifiers": [
+            "AsyncSession"
+          ]
+        },
+        {
+          "source": "app.config",
+          "specifiers": [
+            "get_settings"
+          ]
+        },
+        {
+          "source": "app.core.security",
+          "specifiers": [
+            "get_current_user"
+          ]
+        },
+        {
+          "source": "app.database",
+          "specifiers": [
+            "get_db"
+          ]
+        },
+        {
+          "source": "app.models.email",
+          "specifiers": [
+            "Message",
+            "Thread"
+          ]
+        },
+        {
+          "source": "app.schemas.ingest",
+          "specifiers": [
+            "IngestRequest",
+            "IngestResponse",
+            "JobStatusResponse"
+          ]
+        }
+      ],
+      "exports": [
+        "_strip_html",
+        "_normalize_subject",
+        "_get_arq_pool",
+        "_find_or_create_thread",
+        "ingest_message",
+        "get_job_status",
+        "replay_scenario"
+      ],
+      "totalLines": 417,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/api/rag_api.py": {
+      "filePath": "backend/app/api/rag_api.py",
+      "contentHash": "76672844753e33a964915e86114227f0c7135a0e3834da051f42679d413d5642",
+      "functions": [
+        {
+          "name": "rag_search",
+          "params": [
+            "query",
+            "max_results",
+            "db",
+            "current_user"
+          ],
+          "returnType": "dict[str, Any]",
+          "exported": true,
+          "lineCount": 37
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Annotated",
+            "Any"
+          ]
+        },
+        {
+          "source": "fastapi",
+          "specifiers": [
+            "APIRouter",
+            "Depends",
+            "Query"
+          ]
+        },
+        {
+          "source": "app.core.security",
+          "specifiers": [
+            "get_current_user"
+          ]
+        },
+        {
+          "source": "app.database",
+          "specifiers": [
+            "DBSession"
+          ]
+        },
+        {
+          "source": "app.rag.retriever",
+          "specifiers": [
+            "retrieve_chunks"
+          ]
+        }
+      ],
+      "exports": [
+        "rag_search"
+      ],
+      "totalLines": 58,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/config.py": {
+      "filePath": "backend/app/config.py",
+      "contentHash": "0a4ae14f0e2da45550f37fce3d1a6caa7909d395bf7ac6fcd3e815095cf6b030",
+      "functions": [
+        {
+          "name": "get_settings",
+          "params": [],
+          "returnType": "Settings",
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [
+        {
+          "name": "Settings",
+          "methods": [
+            "validate_database_url",
+            "is_development",
+            "is_testing"
+          ],
+          "properties": [
+            "database_url",
+            "postgres_db",
+            "postgres_user",
+            "postgres_password",
+            "redis_url",
+            "secret_key",
+            "algorithm",
+            "access_token_expire_minutes",
+            "openrouter_api_key",
+            "llm_model",
+            "openrouter_base_url",
+            "embedding_model",
+            "embedding_cache_dir",
+            "enrichment_review_url",
+            "enrichment_competitor_url",
+            "environment",
+            "log_level",
+            "synthetic_data_only"
+          ],
+          "exported": true,
+          "lineCount": 54
+        }
+      ],
+      "imports": [
+        {
+          "source": "functools",
+          "specifiers": [
+            "lru_cache"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "pydantic",
+          "specifiers": [
+            "field_validator"
+          ]
+        },
+        {
+          "source": "pydantic_settings",
+          "specifiers": [
+            "BaseSettings",
+            "SettingsConfigDict"
+          ]
+        }
+      ],
+      "exports": [
+        "Settings",
+        "get_settings"
+      ],
+      "totalLines": 81,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/core/__init__.py": {
+      "filePath": "backend/app/core/__init__.py",
+      "contentHash": "ef1b8fb383200e53a738166d9775a04ca4473437cd6aa6c2b529f667478bb7cd",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/core/security.py": {
+      "filePath": "backend/app/core/security.py",
+      "contentHash": "47d725db6a6b1f9c829113ac0038878c594098cdcd6debeca2cd4f9193c637e9",
+      "functions": [
+        {
+          "name": "verify_password",
+          "params": [
+            "plain_password",
+            "hashed_password"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "get_password_hash",
+          "params": [
+            "password"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "create_access_token",
+          "params": [
+            "data",
+            "expires_delta"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "decode_token",
+          "params": [
+            "token"
+          ],
+          "returnType": "dict[str, Any] | None",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "get_current_user",
+          "params": [
+            "token",
+            "db"
+          ],
+          "returnType": "\"User\"",
+          "exported": true,
+          "lineCount": 32
+        },
+        {
+          "name": "get_current_supervisor",
+          "params": [
+            "current_user"
+          ],
+          "returnType": "\"User\"",
+          "exported": true,
+          "lineCount": 10
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime",
+            "timedelta",
+            "timezone"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Annotated",
+            "Any"
+          ]
+        },
+        {
+          "source": "fastapi",
+          "specifiers": [
+            "Depends",
+            "HTTPException",
+            "status"
+          ]
+        },
+        {
+          "source": "fastapi.security",
+          "specifiers": [
+            "OAuth2PasswordBearer"
+          ]
+        },
+        {
+          "source": "jose",
+          "specifiers": [
+            "JWTError",
+            "jwt"
+          ]
+        },
+        {
+          "source": "passlib.context",
+          "specifiers": [
+            "CryptContext"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "select"
+          ]
+        },
+        {
+          "source": "sqlalchemy.ext.asyncio",
+          "specifiers": [
+            "AsyncSession"
+          ]
+        },
+        {
+          "source": "app.config",
+          "specifiers": [
+            "get_settings"
+          ]
+        },
+        {
+          "source": "app.database",
+          "specifiers": [
+            "get_db"
+          ]
+        }
+      ],
+      "exports": [
+        "verify_password",
+        "get_password_hash",
+        "create_access_token",
+        "decode_token",
+        "get_current_user",
+        "get_current_supervisor"
+      ],
+      "totalLines": 107,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/database.py": {
+      "filePath": "backend/app/database.py",
+      "contentHash": "c5d9d1770691cb048d33dc90ec23841914a63acd844265a73e0c1e675a8a21ab",
+      "functions": [
+        {
+          "name": "get_db",
+          "params": [],
+          "returnType": "AsyncGenerator[AsyncSession, None]",
+          "exported": true,
+          "lineCount": 11
+        }
+      ],
+      "classes": [
+        {
+          "name": "Base",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "imports": [
+        {
+          "source": "collections.abc",
+          "specifiers": [
+            "AsyncGenerator"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Annotated"
+          ]
+        },
+        {
+          "source": "fastapi",
+          "specifiers": [
+            "Depends"
+          ]
+        },
+        {
+          "source": "sqlalchemy.ext.asyncio",
+          "specifiers": [
+            "AsyncSession",
+            "async_sessionmaker",
+            "create_async_engine"
+          ]
+        },
+        {
+          "source": "sqlalchemy.orm",
+          "specifiers": [
+            "DeclarativeBase"
+          ]
+        },
+        {
+          "source": "app.config",
+          "specifiers": [
+            "get_settings"
+          ]
+        }
+      ],
+      "exports": [
+        "Base",
+        "get_db"
+      ],
+      "totalLines": 57,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/intelligence/__init__.py": {
+      "filePath": "backend/app/intelligence/__init__.py",
+      "contentHash": "ef1b8fb383200e53a738166d9775a04ca4473437cd6aa6c2b529f667478bb7cd",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/intelligence/classifier.py": {
+      "filePath": "backend/app/intelligence/classifier.py",
+      "contentHash": "719d77964056d04606202c9c15756613553ec4e1dc8555562502e9d51d0058d3",
+      "functions": [
+        {
+          "name": "classify_message",
+          "params": [
+            "subject",
+            "body",
+            "thread_context"
+          ],
+          "returnType": "ClassificationResult",
+          "exported": true,
+          "lineCount": 133
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Optional"
+          ]
+        },
+        {
+          "source": "app.intelligence.prefilter",
+          "specifiers": [
+            "PrefilterAction",
+            "run_prefilter"
+          ]
+        },
+        {
+          "source": "app.services.llm_adapter",
+          "specifiers": [
+            "ClassificationResult",
+            "get_llm_adapter"
+          ]
+        }
+      ],
+      "exports": [
+        "classify_message"
+      ],
+      "totalLines": 153,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/intelligence/prefilter.py": {
+      "filePath": "backend/app/intelligence/prefilter.py",
+      "contentHash": "e6aef961fcbcfed30493c9b7af396a92095216c6096d43c4b4a3782f74d609a0",
+      "functions": [
+        {
+          "name": "_contains_term",
+          "params": [
+            "text_lower",
+            "term"
+          ],
+          "returnType": "Optional[str]",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "_first_match",
+          "params": [
+            "text_lower",
+            "terms"
+          ],
+          "returnType": "Optional[str]",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "run_prefilter",
+          "params": [
+            "subject",
+            "body",
+            "sender_email"
+          ],
+          "returnType": "PrefilterResult",
+          "exported": true,
+          "lineCount": 108
+        }
+      ],
+      "classes": [
+        {
+          "name": "PrefilterAction",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "PrefilterResult",
+          "methods": [],
+          "properties": [
+            "action",
+            "urgency_override",
+            "reason",
+            "matched_rule"
+          ],
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "re",
+          "specifiers": [
+            "re"
+          ]
+        },
+        {
+          "source": "enum",
+          "specifiers": [
+            "Enum"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Optional"
+          ]
+        },
+        {
+          "source": "pydantic",
+          "specifiers": [
+            "BaseModel"
+          ]
+        }
+      ],
+      "exports": [
+        "PrefilterAction",
+        "PrefilterResult",
+        "_contains_term",
+        "_first_match",
+        "run_prefilter"
+      ],
+      "totalLines": 223,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/main.py": {
+      "filePath": "backend/app/main.py",
+      "contentHash": "e16a01dcbdca602e867f0e229794897e96142aa6772cd909baca45639db9664b",
+      "functions": [
+        {
+          "name": "lifespan",
+          "params": [
+            "app"
+          ],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "health_check",
+          "params": [],
+          "exported": true,
+          "lineCount": 8
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "contextlib",
+          "specifiers": [
+            "asynccontextmanager"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime",
+            "timezone"
+          ]
+        },
+        {
+          "source": "fastapi",
+          "specifiers": [
+            "FastAPI"
+          ]
+        },
+        {
+          "source": "fastapi.middleware.cors",
+          "specifiers": [
+            "CORSMiddleware"
+          ]
+        },
+        {
+          "source": "app.config",
+          "specifiers": [
+            "get_settings"
+          ]
+        },
+        {
+          "source": "app.database",
+          "specifiers": [
+            "engine"
+          ]
+        },
+        {
+          "source": "app.models",
+          "specifiers": [
+            "app.models"
+          ]
+        },
+        {
+          "source": "app.api.auth",
+          "specifiers": [
+            "auth_router"
+          ]
+        },
+        {
+          "source": "app.api.ingest",
+          "specifiers": [
+            "ingest_router"
+          ]
+        },
+        {
+          "source": "app.api.rag_api",
+          "specifiers": [
+            "rag_router"
+          ]
+        },
+        {
+          "source": "app.api.inbox",
+          "specifiers": [
+            "inbox_router"
+          ]
+        },
+        {
+          "source": "app.api.agent_api",
+          "specifiers": [
+            "agent_router"
+          ]
+        },
+        {
+          "source": "app.api.crm_api",
+          "specifiers": [
+            "crm_router"
+          ]
+        }
+      ],
+      "exports": [
+        "lifespan",
+        "health_check"
+      ],
+      "totalLines": 98,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/models/__init__.py": {
+      "filePath": "backend/app/models/__init__.py",
+      "contentHash": "5da1e18592b7809c4aae77933e172b6828dc8e1256cbf8e6a1246cacbde4e61f",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "app.models.user",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "app.models.crm",
+          "specifiers": [
+            "Account",
+            "Contact"
+          ]
+        },
+        {
+          "source": "app.models.email",
+          "specifiers": [
+            "Thread",
+            "Message"
+          ]
+        },
+        {
+          "source": "app.models.intelligence",
+          "specifiers": [
+            "Classification"
+          ]
+        },
+        {
+          "source": "app.models.knowledge",
+          "specifiers": [
+            "KBDocument",
+            "KBChunk",
+            "RAGRetrieval"
+          ]
+        },
+        {
+          "source": "app.models.agent",
+          "specifiers": [
+            "AgentRun",
+            "Draft",
+            "Ticket",
+            "Escalation",
+            "LegalFlag"
+          ]
+        },
+        {
+          "source": "app.models.web",
+          "specifiers": [
+            "MarketIntelCache"
+          ]
+        },
+        {
+          "source": "app.models.audit",
+          "specifiers": [
+            "AuditLog"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 32,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/models/agent.py": {
+      "filePath": "backend/app/models/agent.py",
+      "contentHash": "0395faef21e4c23808a2246c40a75ec4b26461344600f6ecd5b41d8d5b85ffba",
+      "functions": [],
+      "classes": [
+        {
+          "name": "AgentRun",
+          "methods": [],
+          "properties": [
+            "id",
+            "message_id",
+            "classification_id",
+            "mode",
+            "tool_calls_count",
+            "trace",
+            "outcome",
+            "created_at",
+            "message",
+            "classification",
+            "drafts",
+            "tickets",
+            "escalations",
+            "legal_flags",
+            "rag_retrievals"
+          ],
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "Draft",
+          "methods": [],
+          "properties": [
+            "id",
+            "agent_run_id",
+            "message_id",
+            "body",
+            "tone",
+            "citations",
+            "status",
+            "approved_by",
+            "approved_at",
+            "created_at",
+            "updated_at",
+            "agent_run",
+            "message",
+            "approver"
+          ],
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "Ticket",
+          "methods": [],
+          "properties": [
+            "id",
+            "source_message_id",
+            "agent_run_id",
+            "assignee_queue",
+            "title",
+            "body",
+            "status",
+            "created_at",
+            "updated_at",
+            "source_message",
+            "agent_run"
+          ],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "Escalation",
+          "methods": [],
+          "properties": [
+            "id",
+            "source_message_id",
+            "agent_run_id",
+            "queue",
+            "priority",
+            "brief",
+            "status",
+            "resolved_by",
+            "resolved_at",
+            "resolution_notes",
+            "created_at",
+            "updated_at",
+            "source_message",
+            "agent_run",
+            "resolver"
+          ],
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "LegalFlag",
+          "methods": [],
+          "properties": [
+            "id",
+            "source_message_id",
+            "agent_run_id",
+            "issue_type",
+            "summary",
+            "legal_status",
+            "resolved_by",
+            "resolved_at",
+            "created_at",
+            "updated_at",
+            "source_message",
+            "agent_run",
+            "resolver"
+          ],
+          "exported": true,
+          "lineCount": 17
+        }
+      ],
+      "imports": [
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "Boolean",
+            "DateTime",
+            "Float",
+            "ForeignKey",
+            "Integer",
+            "String",
+            "Text",
+            "func"
+          ]
+        },
+        {
+          "source": "sqlalchemy.dialects.postgresql",
+          "specifiers": [
+            "JSONB",
+            "UUID"
+          ]
+        },
+        {
+          "source": "sqlalchemy.orm",
+          "specifiers": [
+            "Mapped",
+            "mapped_column",
+            "relationship"
+          ]
+        },
+        {
+          "source": "app.database",
+          "specifiers": [
+            "Base"
+          ]
+        }
+      ],
+      "exports": [
+        "AgentRun",
+        "Draft",
+        "Ticket",
+        "Escalation",
+        "LegalFlag"
+      ],
+      "totalLines": 110,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/models/audit.py": {
+      "filePath": "backend/app/models/audit.py",
+      "contentHash": "3ae64797d1c230491443b9648d0887f24b8f760deffb126bf239ff3ac0857672",
+      "functions": [],
+      "classes": [
+        {
+          "name": "AuditLog",
+          "methods": [],
+          "properties": [
+            "id",
+            "actor_id",
+            "actor_email",
+            "action",
+            "entity_type",
+            "entity_id",
+            "change_metadata",
+            "created_at"
+          ],
+          "exported": true,
+          "lineCount": 19
+        }
+      ],
+      "imports": [
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "DateTime",
+            "String",
+            "func"
+          ]
+        },
+        {
+          "source": "sqlalchemy.dialects.postgresql",
+          "specifiers": [
+            "JSONB",
+            "UUID"
+          ]
+        },
+        {
+          "source": "sqlalchemy.orm",
+          "specifiers": [
+            "Mapped",
+            "mapped_column",
+            "relationship"
+          ]
+        },
+        {
+          "source": "app.database",
+          "specifiers": [
+            "Base"
+          ]
+        }
+      ],
+      "exports": [
+        "AuditLog"
+      ],
+      "totalLines": 31,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/models/crm.py": {
+      "filePath": "backend/app/models/crm.py",
+      "contentHash": "b4234002f248190874296476c41e8a4d64030c88461e7d9b1ad708e144229c8a",
+      "functions": [],
+      "classes": [
+        {
+          "name": "Account",
+          "methods": [],
+          "properties": [
+            "id",
+            "name",
+            "industry",
+            "plan",
+            "billing_status",
+            "created_at",
+            "updated_at",
+            "contacts",
+            "threads"
+          ],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "Contact",
+          "methods": [],
+          "properties": [
+            "id",
+            "email",
+            "account_id",
+            "operational_status",
+            "created_at",
+            "updated_at",
+            "account",
+            "threads",
+            "messages",
+            "classifications"
+          ],
+          "exported": true,
+          "lineCount": 14
+        }
+      ],
+      "imports": [
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "DateTime",
+            "ForeignKey",
+            "String",
+            "func"
+          ]
+        },
+        {
+          "source": "sqlalchemy.dialects.postgresql",
+          "specifiers": [
+            "UUID"
+          ]
+        },
+        {
+          "source": "sqlalchemy.orm",
+          "specifiers": [
+            "Mapped",
+            "mapped_column",
+            "relationship"
+          ]
+        },
+        {
+          "source": "app.database",
+          "specifiers": [
+            "Base"
+          ]
+        }
+      ],
+      "exports": [
+        "Account",
+        "Contact"
+      ],
+      "totalLines": 40,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/models/email.py": {
+      "filePath": "backend/app/models/email.py",
+      "contentHash": "011f1b1db8462eb7065e13060daf9362d708a98e45590172bad9bf842f8cb0fb",
+      "functions": [],
+      "classes": [
+        {
+          "name": "Thread",
+          "methods": [],
+          "properties": [
+            "id",
+            "external_thread_id",
+            "external_reply_reference_ids",
+            "subject",
+            "queue",
+            "status",
+            "contact_id",
+            "account_id",
+            "created_at",
+            "updated_at",
+            "last_message_at",
+            "contact",
+            "account",
+            "messages",
+            "classifications"
+          ],
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "Message",
+          "methods": [],
+          "properties": [
+            "id",
+            "external_message_id",
+            "thread_id",
+            "contact_id",
+            "sender_email",
+            "subject",
+            "body_sanitized",
+            "received_at",
+            "created_at",
+            "job_id",
+            "job_status",
+            "thread",
+            "contact",
+            "classifications",
+            "agent_runs",
+            "drafts",
+            "tickets",
+            "escalations",
+            "legal_flags"
+          ],
+          "exported": true,
+          "lineCount": 24
+        }
+      ],
+      "imports": [
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "DateTime",
+            "ForeignKey",
+            "String",
+            "Text",
+            "func"
+          ]
+        },
+        {
+          "source": "sqlalchemy.dialects.postgresql",
+          "specifiers": [
+            "JSONB",
+            "UUID"
+          ]
+        },
+        {
+          "source": "sqlalchemy.orm",
+          "specifiers": [
+            "Mapped",
+            "mapped_column",
+            "relationship"
+          ]
+        },
+        {
+          "source": "app.database",
+          "specifiers": [
+            "Base"
+          ]
+        }
+      ],
+      "exports": [
+        "Thread",
+        "Message"
+      ],
+      "totalLines": 58,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/models/intelligence.py": {
+      "filePath": "backend/app/models/intelligence.py",
+      "contentHash": "038c8f1ed5645f8d9f0e5b2a4420e5c3192f978a1b94ed62b506a7677add9925",
+      "functions": [],
+      "classes": [
+        {
+          "name": "Classification",
+          "methods": [],
+          "properties": [
+            "id",
+            "message_id",
+            "contact_id",
+            "thread_id",
+            "category",
+            "urgency",
+            "sentiment_score",
+            "confidence",
+            "human_review_required",
+            "entities",
+            "rationale",
+            "proposed_action",
+            "model_name",
+            "created_at",
+            "message",
+            "contact",
+            "thread",
+            "agent_runs",
+            "rag_retrievals"
+          ],
+          "exported": true,
+          "lineCount": 36
+        }
+      ],
+      "imports": [
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "DateTime",
+            "Float",
+            "ForeignKey",
+            "Index",
+            "String",
+            "Text",
+            "Boolean",
+            "func"
+          ]
+        },
+        {
+          "source": "sqlalchemy.dialects.postgresql",
+          "specifiers": [
+            "JSONB",
+            "UUID"
+          ]
+        },
+        {
+          "source": "sqlalchemy.orm",
+          "specifiers": [
+            "Mapped",
+            "mapped_column",
+            "relationship"
+          ]
+        },
+        {
+          "source": "app.database",
+          "specifiers": [
+            "Base"
+          ]
+        }
+      ],
+      "exports": [
+        "Classification"
+      ],
+      "totalLines": 48,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/models/knowledge.py": {
+      "filePath": "backend/app/models/knowledge.py",
+      "contentHash": "93ba8d2e99962977815e39309e8a983a0988ed80f5eddab0467a91c8e54f5df4",
+      "functions": [],
+      "classes": [
+        {
+          "name": "KBDocument",
+          "methods": [],
+          "properties": [
+            "id",
+            "title",
+            "filename",
+            "version",
+            "content",
+            "created_at",
+            "updated_at",
+            "chunks"
+          ],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "KBChunk",
+          "methods": [],
+          "properties": [
+            "id",
+            "document_id",
+            "chunk_index",
+            "token_start",
+            "token_end",
+            "content",
+            "embedding",
+            "created_at",
+            "document",
+            "rag_retrievals"
+          ],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "RAGRetrieval",
+          "methods": [],
+          "properties": [
+            "id",
+            "agent_run_id",
+            "classification_id",
+            "chunk_id",
+            "rank",
+            "score",
+            "retrieved_at",
+            "chunk",
+            "classification",
+            "agent_run"
+          ],
+          "exported": true,
+          "lineCount": 14
+        }
+      ],
+      "imports": [
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "DateTime",
+            "Float",
+            "ForeignKey",
+            "Integer",
+            "String",
+            "Text",
+            "func"
+          ]
+        },
+        {
+          "source": "sqlalchemy.dialects.postgresql",
+          "specifiers": [
+            "UUID"
+          ]
+        },
+        {
+          "source": "sqlalchemy.orm",
+          "specifiers": [
+            "Mapped",
+            "mapped_column",
+            "relationship"
+          ]
+        },
+        {
+          "source": "pgvector.sqlalchemy",
+          "specifiers": [
+            "Vector"
+          ]
+        },
+        {
+          "source": "app.database",
+          "specifiers": [
+            "Base"
+          ]
+        }
+      ],
+      "exports": [
+        "KBDocument",
+        "KBChunk",
+        "RAGRetrieval"
+      ],
+      "totalLines": 56,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/models/user.py": {
+      "filePath": "backend/app/models/user.py",
+      "contentHash": "2ab071318739a298907a70d662a6cfece2aaa283a97df461f3e0fe3711d49213",
+      "functions": [],
+      "classes": [
+        {
+          "name": "User",
+          "methods": [
+            "__repr__"
+          ],
+          "properties": [
+            "id",
+            "email",
+            "hashed_password",
+            "role",
+            "is_active",
+            "created_at",
+            "updated_at"
+          ],
+          "exported": true,
+          "lineCount": 19
+        }
+      ],
+      "imports": [
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime",
+            "timezone"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Optional"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "Boolean",
+            "DateTime",
+            "String",
+            "func"
+          ]
+        },
+        {
+          "source": "sqlalchemy.dialects.postgresql",
+          "specifiers": [
+            "UUID"
+          ]
+        },
+        {
+          "source": "sqlalchemy.orm",
+          "specifiers": [
+            "Mapped",
+            "mapped_column",
+            "relationship"
+          ]
+        },
+        {
+          "source": "app.database",
+          "specifiers": [
+            "Base"
+          ]
+        }
+      ],
+      "exports": [
+        "User"
+      ],
+      "totalLines": 31,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/models/web.py": {
+      "filePath": "backend/app/models/web.py",
+      "contentHash": "9ea081cae3f2ceda7fd874902312ad9cf3420599d739ea4fa3fd68dcab421204",
+      "functions": [],
+      "classes": [
+        {
+          "name": "MarketIntelCache",
+          "methods": [],
+          "properties": [
+            "id",
+            "target_url",
+            "target_type",
+            "response_data",
+            "status",
+            "fetched_at",
+            "expires_at",
+            "error_message"
+          ],
+          "exported": true,
+          "lineCount": 12
+        }
+      ],
+      "imports": [
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "DateTime",
+            "String",
+            "Text",
+            "func"
+          ]
+        },
+        {
+          "source": "sqlalchemy.dialects.postgresql",
+          "specifiers": [
+            "JSONB",
+            "UUID"
+          ]
+        },
+        {
+          "source": "sqlalchemy.orm",
+          "specifiers": [
+            "Mapped",
+            "mapped_column"
+          ]
+        },
+        {
+          "source": "app.database",
+          "specifiers": [
+            "Base"
+          ]
+        }
+      ],
+      "exports": [
+        "MarketIntelCache"
+      ],
+      "totalLines": 24,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/rag/__init__.py": {
+      "filePath": "backend/app/rag/__init__.py",
+      "contentHash": "ef1b8fb383200e53a738166d9775a04ca4473437cd6aa6c2b529f667478bb7cd",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/rag/embedder.py": {
+      "filePath": "backend/app/rag/embedder.py",
+      "contentHash": "b48632fb56d7c63037c79b6fed13ad75534a69810f3e440960577f6772d8b612",
+      "functions": [
+        {
+          "name": "_get_model",
+          "params": [],
+          "returnType": "\"SentenceTransformer\"",
+          "exported": true,
+          "lineCount": 22
+        },
+        {
+          "name": "get_embedding",
+          "params": [
+            "text"
+          ],
+          "returnType": "list[float]",
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "get_embeddings_batch",
+          "params": [
+            "texts"
+          ],
+          "returnType": "list[list[float]]",
+          "exported": true,
+          "lineCount": 17
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "TYPE_CHECKING"
+          ]
+        },
+        {
+          "source": "app.config",
+          "specifiers": [
+            "get_settings"
+          ]
+        }
+      ],
+      "exports": [
+        "_get_model",
+        "get_embedding",
+        "get_embeddings_batch"
+      ],
+      "totalLines": 83,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/rag/retriever.py": {
+      "filePath": "backend/app/rag/retriever.py",
+      "contentHash": "96beec6f2edad432dcacc24b33f53c01225debe57eaf598fffed9fa190e5a8d3",
+      "functions": [
+        {
+          "name": "retrieve_chunks",
+          "params": [
+            "query",
+            "max_results",
+            "db"
+          ],
+          "returnType": "list[dict[str, Any]]",
+          "exported": true,
+          "lineCount": 67
+        },
+        {
+          "name": "record_retrieval",
+          "params": [
+            "chunk_ids",
+            "agent_run_id",
+            "message_id",
+            "db"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 49
+        },
+        {
+          "name": "retrieve_and_record",
+          "params": [
+            "query",
+            "agent_run_id",
+            "message_id",
+            "db",
+            "max_results"
+          ],
+          "returnType": "list[dict[str, Any]]",
+          "exported": true,
+          "lineCount": 35
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "select"
+          ]
+        },
+        {
+          "source": "sqlalchemy.ext.asyncio",
+          "specifiers": [
+            "AsyncSession"
+          ]
+        },
+        {
+          "source": "app.models.knowledge",
+          "specifiers": [
+            "KBChunk",
+            "KBDocument",
+            "RAGRetrieval"
+          ]
+        },
+        {
+          "source": "app.rag.embedder",
+          "specifiers": [
+            "get_embedding"
+          ]
+        }
+      ],
+      "exports": [
+        "retrieve_chunks",
+        "record_retrieval",
+        "retrieve_and_record"
+      ],
+      "totalLines": 174,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/schemas/__init__.py": {
+      "filePath": "backend/app/schemas/__init__.py",
+      "contentHash": "ef1b8fb383200e53a738166d9775a04ca4473437cd6aa6c2b529f667478bb7cd",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/schemas/auth.py": {
+      "filePath": "backend/app/schemas/auth.py",
+      "contentHash": "e9d77e0a39aa9542d535de607e6e431ecbec9cc954a98d82e60ed02699502296",
+      "functions": [],
+      "classes": [
+        {
+          "name": "LoginRequest",
+          "methods": [],
+          "properties": [
+            "email",
+            "password"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "TokenResponse",
+          "methods": [],
+          "properties": [
+            "access_token",
+            "token_type",
+            "user_id",
+            "email",
+            "role"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "UserResponse",
+          "methods": [],
+          "properties": [
+            "id",
+            "email",
+            "role",
+            "is_active"
+          ],
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "imports": [
+        {
+          "source": "pydantic",
+          "specifiers": [
+            "BaseModel",
+            "EmailStr"
+          ]
+        }
+      ],
+      "exports": [
+        "LoginRequest",
+        "TokenResponse",
+        "UserResponse"
+      ],
+      "totalLines": 28,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/schemas/ingest.py": {
+      "filePath": "backend/app/schemas/ingest.py",
+      "contentHash": "78b7ca5c88d46a4fd4660776da92479f9ff285ad6343e5a8b041f995e18d7238",
+      "functions": [],
+      "classes": [
+        {
+          "name": "IngestRequest",
+          "methods": [],
+          "properties": [
+            "external_message_id",
+            "sender_email",
+            "sender_name",
+            "subject",
+            "body",
+            "received_at",
+            "external_thread_id",
+            "reply_to_external_id"
+          ],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "IngestResponse",
+          "methods": [],
+          "properties": [
+            "message_id",
+            "thread_id",
+            "job_id",
+            "duplicate",
+            "status"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "JobStatusResponse",
+          "methods": [],
+          "properties": [
+            "job_id",
+            "status",
+            "result",
+            "error",
+            "created_at",
+            "completed_at"
+          ],
+          "exported": true,
+          "lineCount": 8
+        }
+      ],
+      "imports": [
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Optional"
+          ]
+        },
+        {
+          "source": "pydantic",
+          "specifiers": [
+            "BaseModel",
+            "EmailStr"
+          ]
+        }
+      ],
+      "exports": [
+        "IngestRequest",
+        "IngestResponse",
+        "JobStatusResponse"
+      ],
+      "totalLines": 41,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/services/__init__.py": {
+      "filePath": "backend/app/services/__init__.py",
+      "contentHash": "ef1b8fb383200e53a738166d9775a04ca4473437cd6aa6c2b529f667478bb7cd",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/services/gemini_adapter.py": {
+      "filePath": "backend/app/services/gemini_adapter.py",
+      "contentHash": "c00b730076f76c763a422f7e1a241899bcfe7938debc3b0c858229f57bbaf45c",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "app.services.llm_adapter",
+          "specifiers": [
+            "SyntheticDataViolation",
+            "ClassificationResult",
+            "GeminiAdapter",
+            "GeminiError",
+            "get_gemini_adapter"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 21,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/services/llm_adapter.py": {
+      "filePath": "backend/app/services/llm_adapter.py",
+      "contentHash": "a4e1f534d2a20646c48213010e69593a5f04bb66515b9eb325a3f0da72f12f99",
+      "functions": [
+        {
+          "name": "get_llm_adapter",
+          "params": [],
+          "returnType": "LLMAdapter",
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "LLMError",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "SyntheticDataViolation",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "ClassificationResult",
+          "methods": [
+            "validate_category",
+            "validate_urgency",
+            "model_post_init"
+          ],
+          "properties": [
+            "category",
+            "urgency",
+            "sentiment_score",
+            "confidence",
+            "human_review_required",
+            "entities",
+            "rationale",
+            "proposed_action",
+            "model_name"
+          ],
+          "exported": true,
+          "lineCount": 44
+        },
+        {
+          "name": "LLMAdapter",
+          "methods": [
+            "__init__",
+            "_check_synthetic_guard",
+            "_chat_completion",
+            "classify_email",
+            "generate_draft",
+            "smoke_test"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 233
+        }
+      ],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "re",
+          "specifiers": [
+            "re"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "httpx",
+          "specifiers": [
+            "httpx"
+          ]
+        },
+        {
+          "source": "pydantic",
+          "specifiers": [
+            "BaseModel",
+            "Field",
+            "field_validator"
+          ]
+        },
+        {
+          "source": "tenacity",
+          "specifiers": [
+            "retry",
+            "retry_if_exception_type",
+            "stop_after_attempt",
+            "wait_exponential"
+          ]
+        },
+        {
+          "source": "app.config",
+          "specifiers": [
+            "get_settings"
+          ]
+        }
+      ],
+      "exports": [
+        "LLMError",
+        "SyntheticDataViolation",
+        "ClassificationResult",
+        "LLMAdapter",
+        "get_llm_adapter"
+      ],
+      "totalLines": 392,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/services/web_enrichment.py": {
+      "filePath": "backend/app/services/web_enrichment.py",
+      "contentHash": "728bf3c6f8d561c5139489206bab04e5e3a61f2a76e687b360d77e77cc7552d5",
+      "functions": [
+        {
+          "name": "_is_allowed_by_robots",
+          "params": [
+            "url"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 26
+        },
+        {
+          "name": "_now_utc",
+          "params": [],
+          "returnType": "datetime",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "_expires_at",
+          "params": [],
+          "returnType": "datetime",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "_fetch_url",
+          "params": [
+            "url"
+          ],
+          "returnType": "tuple[str, str]",
+          "exported": true,
+          "lineCount": 31
+        },
+        {
+          "name": "_infer_target_type",
+          "params": [
+            "url"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "get_or_fetch_market_intel",
+          "params": [
+            "db",
+            "url"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 150
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime",
+            "timedelta",
+            "timezone"
+          ]
+        },
+        {
+          "source": "urllib.robotparser",
+          "specifiers": [
+            "RobotFileParser"
+          ]
+        },
+        {
+          "source": "urllib.parse",
+          "specifiers": [
+            "urlparse"
+          ]
+        },
+        {
+          "source": "httpx",
+          "specifiers": [
+            "httpx"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "select"
+          ]
+        },
+        {
+          "source": "sqlalchemy.ext.asyncio",
+          "specifiers": [
+            "AsyncSession"
+          ]
+        },
+        {
+          "source": "app.config",
+          "specifiers": [
+            "get_settings"
+          ]
+        },
+        {
+          "source": "app.models.web",
+          "specifiers": [
+            "MarketIntelCache"
+          ]
+        }
+      ],
+      "exports": [
+        "_is_allowed_by_robots",
+        "_now_utc",
+        "_expires_at",
+        "_fetch_url",
+        "_infer_target_type",
+        "get_or_fetch_market_intel"
+      ],
+      "totalLines": 290,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/worker/__init__.py": {
+      "filePath": "backend/app/worker/__init__.py",
+      "contentHash": "ef1b8fb383200e53a738166d9775a04ca4473437cd6aa6c2b529f667478bb7cd",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/worker/main.py": {
+      "filePath": "backend/app/worker/main.py",
+      "contentHash": "1299da64f0dfe2f8290103e54e74c65a01440ff20b6013c537a0c14f5722fee1",
+      "functions": [
+        {
+          "name": "_parse_redis_settings",
+          "params": [],
+          "returnType": "RedisSettings",
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [
+        {
+          "name": "WorkerSettings",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 23
+        }
+      ],
+      "imports": [
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "arq",
+          "specifiers": [
+            "cron"
+          ]
+        },
+        {
+          "source": "arq.connections",
+          "specifiers": [
+            "RedisSettings"
+          ]
+        },
+        {
+          "source": "app.config",
+          "specifiers": [
+            "get_settings"
+          ]
+        },
+        {
+          "source": "app.worker.tasks",
+          "specifiers": [
+            "classify_message_task"
+          ]
+        }
+      ],
+      "exports": [
+        "_parse_redis_settings",
+        "WorkerSettings"
+      ],
+      "totalLines": 63,
+      "hasStructuralAnalysis": true
+    },
+    "backend/app/worker/tasks.py": {
+      "filePath": "backend/app/worker/tasks.py",
+      "contentHash": "a6adedcbad5f48a07beaafe16f5076aaa9319979a6ee9c9d8b4029df09dc860e",
+      "functions": [
+        {
+          "name": "classify_message_task",
+          "params": [
+            "ctx",
+            "message_id",
+            "subject",
+            "body"
+          ],
+          "returnType": "dict[str, Any]",
+          "exported": true,
+          "lineCount": 169
+        },
+        {
+          "name": "_category_to_queue",
+          "params": [
+            "category",
+            "urgency"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 18
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "asyncio",
+          "specifiers": [
+            "asyncio"
+          ]
+        },
+        {
+          "source": "logging",
+          "specifiers": [
+            "logging"
+          ]
+        },
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "select"
+          ]
+        },
+        {
+          "source": "sqlalchemy.ext.asyncio",
+          "specifiers": [
+            "AsyncSession",
+            "async_sessionmaker",
+            "create_async_engine"
+          ]
+        },
+        {
+          "source": "app.config",
+          "specifiers": [
+            "get_settings"
+          ]
+        },
+        {
+          "source": "app.intelligence.classifier",
+          "specifiers": [
+            "classify_message"
+          ]
+        },
+        {
+          "source": "app.models.email",
+          "specifiers": [
+            "Message",
+            "Thread"
+          ]
+        },
+        {
+          "source": "app.models.intelligence",
+          "specifiers": [
+            "Classification"
+          ]
+        }
+      ],
+      "exports": [
+        "classify_message_task",
+        "_category_to_queue"
+      ],
+      "totalLines": 222,
+      "hasStructuralAnalysis": true
+    },
+    "backend/fixtures/scenario_01_dsar.json": {
+      "filePath": "backend/fixtures/scenario_01_dsar.json",
+      "contentHash": "ace480f852b19bf77bd6635495f31b028658deb755e734a81279bb2ebd505b05",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 32,
+      "hasStructuralAnalysis": false
+    },
+    "backend/fixtures/scenario_02_ransomware.json": {
+      "filePath": "backend/fixtures/scenario_02_ransomware.json",
+      "contentHash": "37bf1b34f9ebaf6a1e78888dd383b54866fa5c6b82570d7041043e53cf6a83e1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 30,
+      "hasStructuralAnalysis": false
+    },
+    "backend/fixtures/scenario_03_misinformation.json": {
+      "filePath": "backend/fixtures/scenario_03_misinformation.json",
+      "contentHash": "edc6d81e0add2f4798f3db520cdb4c0c63be3db54299e63beefc96405c7c0d6d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 33,
+      "hasStructuralAnalysis": false
+    },
+    "backend/fixtures/scenario_04_reputation_crisis.json": {
+      "filePath": "backend/fixtures/scenario_04_reputation_crisis.json",
+      "contentHash": "685d68d69c1ccad257a7fb109227160e4ee93966c2e0d56ae8cac33fb801230e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 36,
+      "hasStructuralAnalysis": false
+    },
+    "backend/fixtures/scenario_05_conflicting_signals.json": {
+      "filePath": "backend/fixtures/scenario_05_conflicting_signals.json",
+      "contentHash": "4b6b54e7ade8fa34e05fe2d540c1ce44bf19a2d7d5d8d0b5c6a87dc0177cfed8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 43,
+      "hasStructuralAnalysis": false
+    },
+    "backend/kb_documents/api_limits_and_deprecations.md": {
+      "filePath": "backend/kb_documents/api_limits_and_deprecations.md",
+      "contentHash": "2214020f8eb2e73c1ea168ad046d221f0ccaa27a4b8945fa1acedd68a7a07a1a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 46,
+      "hasStructuralAnalysis": false
+    },
+    "backend/kb_documents/escalation_ownership_matrix.md": {
+      "filePath": "backend/kb_documents/escalation_ownership_matrix.md",
+      "contentHash": "f318332fa92bab7a5fd4869e5004dc2972a089f34d82c4a3d4577efdd73939fa",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 44,
+      "hasStructuralAnalysis": false
+    },
+    "backend/kb_documents/gdpr_hipaa_soc2_data_residency.md": {
+      "filePath": "backend/kb_documents/gdpr_hipaa_soc2_data_residency.md",
+      "contentHash": "625822bf0e6c16e66e5f80b880208d61e706647a5f38bb0c2504173ee7d4f719",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 40,
+      "hasStructuralAnalysis": false
+    },
+    "backend/kb_documents/pricing_tiers_and_discounts.md": {
+      "filePath": "backend/kb_documents/pricing_tiers_and_discounts.md",
+      "contentHash": "0cae3a5679f5abdca223ff61828af11350ea010bcc1604481f939d77a9148288",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 43,
+      "hasStructuralAnalysis": false
+    },
+    "backend/kb_documents/refunds_and_retention_offers.md": {
+      "filePath": "backend/kb_documents/refunds_and_retention_offers.md",
+      "contentHash": "ef8cb4eb4e5fc5b27cb8ae44c8973d5f48d6350599236116561e8a4ec419bebd",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 35,
+      "hasStructuralAnalysis": false
+    },
+    "backend/kb_documents/sla_and_credits.md": {
+      "filePath": "backend/kb_documents/sla_and_credits.md",
+      "contentHash": "71a2087654d575ee170400be076b3aa44eb67b747b5922f601aa793b2223d306",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 42,
+      "hasStructuralAnalysis": false
+    },
+    "backend/pytest.ini": {
+      "filePath": "backend/pytest.ini",
+      "contentHash": "9a9ba664d804d8178bc805d842121bae9ba14afcb6a81df935bf44c0f70c98d0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": false
+    },
+    "backend/requirements.txt": {
+      "filePath": "backend/requirements.txt",
+      "contentHash": "81728665df3639134b618623578700e6e6d9a3aec51ad5a5754af61135eebd1b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 53,
+      "hasStructuralAnalysis": false
+    },
+    "backend/scripts/__init__.py": {
+      "filePath": "backend/scripts/__init__.py",
+      "contentHash": "ef1b8fb383200e53a738166d9775a04ca4473437cd6aa6c2b529f667478bb7cd",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": true
+    },
+    "backend/scripts/seed.py": {
+      "filePath": "backend/scripts/seed.py",
+      "contentHash": "1132bca0aa80136d0439b5b4aa9e35b5ee86b0b6ff5cab1ee5065fd573ee4c71",
+      "functions": [
+        {
+          "name": "seed_users",
+          "params": [
+            "session"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "seed_accounts",
+          "params": [
+            "session"
+          ],
+          "returnType": "dict[str, Account]",
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "seed_contacts",
+          "params": [
+            "session",
+            "account_map"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "main",
+          "params": [],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 19
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "asyncio",
+          "specifiers": [
+            "asyncio"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "select"
+          ]
+        },
+        {
+          "source": "sqlalchemy.ext.asyncio",
+          "specifiers": [
+            "AsyncSession",
+            "async_sessionmaker",
+            "create_async_engine"
+          ]
+        },
+        {
+          "source": "app.config",
+          "specifiers": [
+            "get_settings"
+          ]
+        },
+        {
+          "source": "app.core.security",
+          "specifiers": [
+            "get_password_hash"
+          ]
+        },
+        {
+          "source": "app.models.user",
+          "specifiers": [
+            "User"
+          ]
+        },
+        {
+          "source": "app.models.crm",
+          "specifiers": [
+            "Account",
+            "Contact"
+          ]
+        }
+      ],
+      "exports": [
+        "seed_users",
+        "seed_accounts",
+        "seed_contacts",
+        "main"
+      ],
+      "totalLines": 139,
+      "hasStructuralAnalysis": true
+    },
+    "backend/scripts/seed_kb.py": {
+      "filePath": "backend/scripts/seed_kb.py",
+      "contentHash": "8a0e82ab01caf6e36cf6f6d275c7fbbf2c63ca2af46f3dbbef986ee4166e539a",
+      "functions": [
+        {
+          "name": "chunk_text",
+          "params": [
+            "text",
+            "tokenizer"
+          ],
+          "returnType": "list[dict]",
+          "exported": true,
+          "lineCount": 28
+        },
+        {
+          "name": "seed_document",
+          "params": [
+            "session",
+            "doc_meta",
+            "model",
+            "tokenizer"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 68
+        },
+        {
+          "name": "main",
+          "params": [],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 43
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "asyncio",
+          "specifiers": [
+            "asyncio"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "sentence_transformers",
+          "specifiers": [
+            "SentenceTransformer"
+          ]
+        },
+        {
+          "source": "transformers",
+          "specifiers": [
+            "AutoTokenizer"
+          ]
+        },
+        {
+          "source": "sqlalchemy",
+          "specifiers": [
+            "select"
+          ]
+        },
+        {
+          "source": "sqlalchemy.ext.asyncio",
+          "specifiers": [
+            "AsyncSession",
+            "async_sessionmaker",
+            "create_async_engine"
+          ]
+        },
+        {
+          "source": "app.config",
+          "specifiers": [
+            "get_settings"
+          ]
+        },
+        {
+          "source": "app.models.knowledge",
+          "specifiers": [
+            "KBDocument",
+            "KBChunk"
+          ]
+        }
+      ],
+      "exports": [
+        "chunk_text",
+        "seed_document",
+        "main"
+      ],
+      "totalLines": 219,
+      "hasStructuralAnalysis": true
+    },
+    "backend/tests/__init__.py": {
+      "filePath": "backend/tests/__init__.py",
+      "contentHash": "ef1b8fb383200e53a738166d9775a04ca4473437cd6aa6c2b529f667478bb7cd",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": true
+    },
+    "backend/tests/conftest.py": {
+      "filePath": "backend/tests/conftest.py",
+      "contentHash": "c3c6a05f288409b9449bd785fa335b42178e73ab18472dad54e0bc992bf98b35",
+      "functions": [
+        {
+          "name": "app",
+          "params": [],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "http_client",
+          "params": [
+            "app"
+          ],
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "operator_token",
+          "params": [
+            "http_client"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 21
+        },
+        {
+          "name": "auth_headers",
+          "params": [
+            "operator_token"
+          ],
+          "returnType": "dict[str, str]",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "ingest_and_wait",
+          "params": [
+            "http_client",
+            "auth_headers",
+            "message",
+            "poll_interval",
+            "timeout"
+          ],
+          "returnType": "dict[str, Any]",
+          "exported": true,
+          "lineCount": 70
+        },
+        {
+          "name": "run_agent",
+          "params": [
+            "http_client",
+            "auth_headers",
+            "message_id",
+            "mode"
+          ],
+          "returnType": "dict[str, Any]",
+          "exported": true,
+          "lineCount": 47
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "asyncio",
+          "specifiers": [
+            "asyncio"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "pytest_asyncio",
+          "specifiers": [
+            "pytest_asyncio"
+          ]
+        },
+        {
+          "source": "httpx",
+          "specifiers": [
+            "httpx"
+          ]
+        }
+      ],
+      "exports": [
+        "app",
+        "http_client",
+        "operator_token",
+        "auth_headers",
+        "ingest_and_wait",
+        "run_agent"
+      ],
+      "totalLines": 230,
+      "hasStructuralAnalysis": true
+    },
+    "backend/tests/test_scenarios.py": {
+      "filePath": "backend/tests/test_scenarios.py",
+      "contentHash": "daa42b54092f2ed8afb74d80364fe987e32d523d84064277601098a1b36a57d9",
+      "functions": [
+        {
+          "name": "_load_fixture",
+          "params": [
+            "filename"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "_get_latest_classification",
+          "params": [
+            "msg_data"
+          ],
+          "returnType": "dict | None",
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "_assert_classification",
+          "params": [
+            "msg_data",
+            "expected_category",
+            "expected_urgency",
+            "scenario_label"
+          ],
+          "returnType": "dict",
+          "exported": true,
+          "lineCount": 43
+        },
+        {
+          "name": "_assert_agent_run_succeeded",
+          "params": [
+            "run_data",
+            "scenario_label",
+            "allow_dry_run"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 23
+        },
+        {
+          "name": "test_scenario_01_dsar",
+          "params": [
+            "http_client",
+            "auth_headers"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 96
+        },
+        {
+          "name": "test_scenario_02_ransomware",
+          "params": [
+            "http_client",
+            "auth_headers"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 71
+        },
+        {
+          "name": "test_scenario_03_misinformation",
+          "params": [
+            "http_client",
+            "auth_headers"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 67
+        },
+        {
+          "name": "test_scenario_04_reputation_crisis",
+          "params": [
+            "http_client",
+            "auth_headers"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 74
+        },
+        {
+          "name": "test_scenario_05_conflicting_signals",
+          "params": [
+            "http_client",
+            "auth_headers"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 94
+        },
+        {
+          "name": "test_dry_run_no_side_effects",
+          "params": [
+            "http_client",
+            "auth_headers"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 72
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "pathlib"
+          ]
+        },
+        {
+          "source": "uuid",
+          "specifiers": [
+            "uuid"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any"
+          ]
+        },
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        },
+        {
+          "source": "pytest_asyncio",
+          "specifiers": [
+            "pytest_asyncio"
+          ]
+        },
+        {
+          "source": "httpx",
+          "specifiers": [
+            "httpx"
+          ]
+        },
+        {
+          "source": "tests.conftest",
+          "specifiers": [
+            "ingest_and_wait",
+            "run_agent"
+          ]
+        }
+      ],
+      "exports": [
+        "_load_fixture",
+        "_get_latest_classification",
+        "_assert_classification",
+        "_assert_agent_run_succeeded",
+        "test_scenario_01_dsar",
+        "test_scenario_02_ransomware",
+        "test_scenario_03_misinformation",
+        "test_scenario_04_reputation_crisis",
+        "test_scenario_05_conflicting_signals",
+        "test_dry_run_no_side_effects"
+      ],
+      "totalLines": 676,
+      "hasStructuralAnalysis": true
+    },
+    "backend/tests/test_smoke.py": {
+      "filePath": "backend/tests/test_smoke.py",
+      "contentHash": "9ef9c87a75819087b5bb550ff599065501621e118e568bacd03c288f96d956a3",
+      "functions": [
+        {
+          "name": "test_config_loads",
+          "params": [],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_synthetic_data_guard",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_password_hashing",
+          "params": [],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_jwt_token_creation_and_decode",
+          "params": [],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "test_classification_result_validation",
+          "params": [],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "test_low_confidence_triggers_human_review",
+          "params": [],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "test_invalid_category_rejected",
+          "params": [],
+          "exported": true,
+          "lineCount": 13
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pytest",
+          "specifiers": [
+            "pytest"
+          ]
+        }
+      ],
+      "exports": [
+        "test_config_loads",
+        "test_synthetic_data_guard",
+        "test_password_hashing",
+        "test_jwt_token_creation_and_decode",
+        "test_classification_result_validation",
+        "test_low_confidence_triggers_human_review",
+        "test_invalid_category_rejected"
+      ],
+      "totalLines": 90,
+      "hasStructuralAnalysis": true
+    },
+    "brainstorm.md": {
+      "filePath": "brainstorm.md",
+      "contentHash": "8923bdbf0c50da46f25d0aa3cf438c71901855abe4f04461de10b4a21e39e85b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 67,
+      "hasStructuralAnalysis": false
+    },
+    "decisions.md": {
+      "filePath": "decisions.md",
+      "contentHash": "66517d69d4012d88dafb9bb5abe7eb6333bfe1ef3ddcbbd67f0a9bd89812244a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 203,
+      "hasStructuralAnalysis": false
+    },
+    "dev.md": {
+      "filePath": "dev.md",
+      "contentHash": "b8b3ab5977227630236d10c6f4951b56edeec90f31e2983a41a47e6afab59e7a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 168,
+      "hasStructuralAnalysis": false
+    },
+    "docker-compose.dev.yml": {
+      "filePath": "docker-compose.dev.yml",
+      "contentHash": "5aae61b8814b927fea42390d67607608d7f49936b8e19caca57a17785a47bc88",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 33,
+      "hasStructuralAnalysis": false
+    },
+    "docker-compose.yml": {
+      "filePath": "docker-compose.yml",
+      "contentHash": "4881eb8a41e2535ec894b37691ba35a5f0e7b16f8d9de44578c0d4092b82c2af",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 81,
+      "hasStructuralAnalysis": false
+    },
+    "frontend/Dockerfile": {
+      "filePath": "frontend/Dockerfile",
+      "contentHash": "c472e8a978f72b7c94ac78341245f5269c620d5081cee312253f02888b607821",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 18,
+      "hasStructuralAnalysis": false
+    },
+    "frontend/index.html": {
+      "filePath": "frontend/index.html",
+      "contentHash": "545a2a8a0bd3525423f363839cef4200c990ae7caefbcbb9aa935b770e161942",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 14,
+      "hasStructuralAnalysis": false
+    },
+    "frontend/nginx.conf": {
+      "filePath": "frontend/nginx.conf",
+      "contentHash": "0a1c3fec942d2906f7c4b137aec3e959eaccf57678c5ee857ac07bd5f659ebb4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 24,
+      "hasStructuralAnalysis": false
+    },
+    "frontend/package.json": {
+      "filePath": "frontend/package.json",
+      "contentHash": "8e2959f1809078634e01b2f0f0c3bcc4892f31b45d4097b8d41230b0c14b3d9f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 37,
+      "hasStructuralAnalysis": false
+    },
+    "frontend/postcss.config.js": {
+      "filePath": "frontend/postcss.config.js",
+      "contentHash": "190c877db466995bf1482f4a16abd06e04a89ede3119341e2a86ff96e1737b27",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 7,
+      "hasStructuralAnalysis": true
+    },
+    "frontend/src/App.tsx": {
+      "filePath": "frontend/src/App.tsx",
+      "contentHash": "db0de1c43e78697dc8d7a1896284995d13481da1c31e20045df790ee29ffc2bb",
+      "functions": [
+        {
+          "name": "App",
+          "params": [],
+          "exported": true,
+          "lineCount": 21
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react-router-dom",
+          "specifiers": [
+            "Routes",
+            "Route",
+            "Navigate"
+          ]
+        },
+        {
+          "source": "./pages/Login",
+          "specifiers": [
+            "Login"
+          ]
+        },
+        {
+          "source": "./pages/MissionControl",
+          "specifiers": [
+            "MissionControl"
+          ]
+        },
+        {
+          "source": "./pages/ThreadWorkspace",
+          "specifiers": [
+            "ThreadWorkspace"
+          ]
+        },
+        {
+          "source": "./pages/Analytics",
+          "specifiers": [
+            "Analytics"
+          ]
+        },
+        {
+          "source": "./components/ProtectedRoute",
+          "specifiers": [
+            "ProtectedRoute"
+          ]
+        }
+      ],
+      "exports": [
+        "App"
+      ],
+      "totalLines": 29,
+      "hasStructuralAnalysis": true
+    },
+    "frontend/src/api/client.ts": {
+      "filePath": "frontend/src/api/client.ts",
+      "contentHash": "01f822634b810c93667d6e8dd34a37d08ca12a9df5d30beb31c6a956973c0272",
+      "functions": [
+        {
+          "name": "login",
+          "params": [
+            "email",
+            "password"
+          ],
+          "returnType": "Promise<LoginResponse>",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "getDashboardStats",
+          "params": [],
+          "returnType": "Promise<DashboardStats>",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "getThreads",
+          "params": [
+            "params"
+          ],
+          "returnType": "Promise<PaginatedThreads>",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "getThread",
+          "params": [
+            "id"
+          ],
+          "returnType": "Promise<Thread>",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "getMessage",
+          "params": [
+            "id"
+          ],
+          "returnType": "Promise<Message>",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "triggerAgentRun",
+          "params": [
+            "messageId",
+            "dryRun"
+          ],
+          "returnType": "Promise<AgentRun>",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "getAgentRun",
+          "params": [
+            "id"
+          ],
+          "returnType": "Promise<AgentRun>",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "approveDraft",
+          "params": [
+            "draftId"
+          ],
+          "returnType": "Promise<Draft>",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "patchDraft",
+          "params": [
+            "draftId",
+            "body"
+          ],
+          "returnType": "Promise<Draft>",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "getTickets",
+          "params": [
+            "params"
+          ],
+          "returnType": "Promise<Ticket[]>",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "getEscalations",
+          "params": [
+            "params"
+          ],
+          "returnType": "Promise<Escalation[]>",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "getLegalFlags",
+          "params": [
+            "params"
+          ],
+          "returnType": "Promise<LegalFlag[]>",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "getSentimentTrend",
+          "params": [
+            "days"
+          ],
+          "returnType": "Promise<SentimentTrendPoint[]>",
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "getCategoryBreakdown",
+          "params": [
+            "days"
+          ],
+          "returnType": "Promise<CategoryBreakdownItem[]>",
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "getAtRiskAccounts",
+          "params": [],
+          "returnType": "Promise<AtRiskAccount[]>",
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "axios",
+          "specifiers": [
+            "axios"
+          ]
+        }
+      ],
+      "exports": [
+        "login",
+        "getDashboardStats",
+        "getThreads",
+        "getThread",
+        "getMessage",
+        "triggerAgentRun",
+        "getAgentRun",
+        "approveDraft",
+        "patchDraft",
+        "getTickets",
+        "getEscalations",
+        "getLegalFlags",
+        "getSentimentTrend",
+        "getCategoryBreakdown",
+        "getAtRiskAccounts"
+      ],
+      "totalLines": 363,
+      "hasStructuralAnalysis": true
+    },
+    "frontend/src/components/Layout.tsx": {
+      "filePath": "frontend/src/components/Layout.tsx",
+      "contentHash": "e1dcbacb9c3e062ecf48af2c4d9c9c3f2c7fe4e5a1b5195e88c91328ee830cbf",
+      "functions": [
+        {
+          "name": "NavItem",
+          "params": [
+            "{ to, label }"
+          ],
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "Layout",
+          "params": [
+            "{ children }"
+          ],
+          "exported": true,
+          "lineCount": 47
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react-router-dom",
+          "specifiers": [
+            "NavLink",
+            "useNavigate"
+          ]
+        },
+        {
+          "source": "../hooks/useAuth",
+          "specifiers": [
+            "useAuth"
+          ]
+        }
+      ],
+      "exports": [
+        "Layout"
+      ],
+      "totalLines": 77,
+      "hasStructuralAnalysis": true
+    },
+    "frontend/src/components/ProtectedRoute.tsx": {
+      "filePath": "frontend/src/components/ProtectedRoute.tsx",
+      "contentHash": "3f7652059014d13c2b2231fe1a48a3710f5df83c6af98ad1c6331890bdd2c2ec",
+      "functions": [
+        {
+          "name": "ProtectedRoute",
+          "params": [],
+          "exported": true,
+          "lineCount": 13
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react-router-dom",
+          "specifiers": [
+            "Navigate",
+            "Outlet"
+          ]
+        },
+        {
+          "source": "../hooks/useAuth",
+          "specifiers": [
+            "useAuth"
+          ]
+        },
+        {
+          "source": "./Layout",
+          "specifiers": [
+            "Layout"
+          ]
+        }
+      ],
+      "exports": [
+        "ProtectedRoute"
+      ],
+      "totalLines": 22,
+      "hasStructuralAnalysis": true
+    },
+    "frontend/src/hooks/useAuth.ts": {
+      "filePath": "frontend/src/hooks/useAuth.ts",
+      "contentHash": "9d94650419d2a4ef667fadb441c2bb6ee2b32f940f6987bad9c3f9b067a9d6e1",
+      "functions": [
+        {
+          "name": "decodeJwt",
+          "params": [
+            "token"
+          ],
+          "returnType": "DecodedUser | null",
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "getStoredToken",
+          "params": [],
+          "returnType": "string | null",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "isTokenValid",
+          "params": [
+            "token"
+          ],
+          "returnType": "boolean",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "useAuth",
+          "params": [],
+          "exported": true,
+          "lineCount": 23
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "useState",
+            "useCallback"
+          ]
+        },
+        {
+          "source": "../api/client",
+          "specifiers": [
+            "apiLogin"
+          ]
+        }
+      ],
+      "exports": [
+        "useAuth"
+      ],
+      "totalLines": 64,
+      "hasStructuralAnalysis": true
+    },
+    "frontend/src/index.css": {
+      "filePath": "frontend/src/index.css",
+      "contentHash": "cc1a7ad0d019ddb1d32d0ecb588ba0ac26ce41d8625dd6c366348b25f83a28ec",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": false
+    },
+    "frontend/src/main.tsx": {
+      "filePath": "frontend/src/main.tsx",
+      "contentHash": "16418770e3734300c34ea0db1dbf6f6582548ded33d5b49923c213e4610e98c9",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "StrictMode"
+          ]
+        },
+        {
+          "source": "react-dom/client",
+          "specifiers": [
+            "createRoot"
+          ]
+        },
+        {
+          "source": "react-router-dom",
+          "specifiers": [
+            "BrowserRouter"
+          ]
+        },
+        {
+          "source": "@tanstack/react-query",
+          "specifiers": [
+            "QueryClient",
+            "QueryClientProvider"
+          ]
+        },
+        {
+          "source": "./index.css",
+          "specifiers": []
+        },
+        {
+          "source": "./App.tsx",
+          "specifiers": [
+            "App"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 26,
+      "hasStructuralAnalysis": true
+    },
+    "frontend/src/pages/Analytics.tsx": {
+      "filePath": "frontend/src/pages/Analytics.tsx",
+      "contentHash": "d26f0aec2e46d692a174ad0d3fd393f5b7d91faa59bad6367c46401d51451300",
+      "functions": [
+        {
+          "name": "Spinner",
+          "params": [],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "ErrorMsg",
+          "params": [
+            "{ msg }"
+          ],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "PlainTooltip",
+          "params": [
+            "{ active, payload, label }"
+          ],
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "SentimentTrendChart",
+          "params": [],
+          "exported": false,
+          "lineCount": 65
+        },
+        {
+          "name": "CategoryBreakdownChart",
+          "params": [],
+          "exported": false,
+          "lineCount": 44
+        },
+        {
+          "name": "AtRiskAccountsTable",
+          "params": [],
+          "exported": false,
+          "lineCount": 75
+        },
+        {
+          "name": "Section",
+          "params": [
+            "{\n  title,\n  subtitle,\n  children,\n}"
+          ],
+          "exported": false,
+          "lineCount": 19
+        },
+        {
+          "name": "Analytics",
+          "params": [],
+          "exported": true,
+          "lineCount": 37
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "@tanstack/react-query",
+          "specifiers": [
+            "useQuery"
+          ]
+        },
+        {
+          "source": "recharts",
+          "specifiers": [
+            "LineChart",
+            "Line",
+            "BarChart",
+            "Bar",
+            "XAxis",
+            "YAxis",
+            "CartesianGrid",
+            "Tooltip",
+            "ResponsiveContainer",
+            "ReferenceLine"
+          ]
+        },
+        {
+          "source": "../api/client",
+          "specifiers": [
+            "getSentimentTrend",
+            "getCategoryBreakdown",
+            "getAtRiskAccounts"
+          ]
+        },
+        {
+          "source": "../api/client",
+          "specifiers": [
+            "SentimentTrendPoint",
+            "CategoryBreakdownItem",
+            "AtRiskAccount"
+          ]
+        }
+      ],
+      "exports": [
+        "Analytics"
+      ],
+      "totalLines": 296,
+      "hasStructuralAnalysis": true
+    },
+    "frontend/src/pages/Login.tsx": {
+      "filePath": "frontend/src/pages/Login.tsx",
+      "contentHash": "df3983e52d81721f7fcfd8d65759ba50ed9d2508ba7f1d1d164c2ac6e12f1dd7",
+      "functions": [
+        {
+          "name": "Login",
+          "params": [],
+          "exported": true,
+          "lineCount": 98
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "useState",
+            "FormEvent"
+          ]
+        },
+        {
+          "source": "react-router-dom",
+          "specifiers": [
+            "useNavigate"
+          ]
+        },
+        {
+          "source": "../hooks/useAuth",
+          "specifiers": [
+            "useAuth"
+          ]
+        }
+      ],
+      "exports": [
+        "Login"
+      ],
+      "totalLines": 103,
+      "hasStructuralAnalysis": true
+    },
+    "frontend/src/pages/MissionControl.tsx": {
+      "filePath": "frontend/src/pages/MissionControl.tsx",
+      "contentHash": "0c6c2bb383c360473ffa57a9ce838003af1d9400ca62395a281cdb10843b97a3",
+      "functions": [
+        {
+          "name": "UrgencyCell",
+          "params": [
+            "{ urgency }"
+          ],
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "queueLabel",
+          "params": [
+            "q"
+          ],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "formatRelative",
+          "params": [
+            "dateStr"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "Spinner",
+          "params": [],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "MissionControl",
+          "params": [],
+          "exported": true,
+          "lineCount": 286
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "useState"
+          ]
+        },
+        {
+          "source": "react-router-dom",
+          "specifiers": [
+            "useNavigate"
+          ]
+        },
+        {
+          "source": "@tanstack/react-query",
+          "specifiers": [
+            "useQuery"
+          ]
+        },
+        {
+          "source": "../api/client",
+          "specifiers": [
+            "getDashboardStats",
+            "getThreads"
+          ]
+        },
+        {
+          "source": "../api/client",
+          "specifiers": [
+            "Thread",
+            "DashboardStats"
+          ]
+        }
+      ],
+      "exports": [
+        "MissionControl"
+      ],
+      "totalLines": 328,
+      "hasStructuralAnalysis": true
+    },
+    "frontend/src/pages/ThreadWorkspace.tsx": {
+      "filePath": "frontend/src/pages/ThreadWorkspace.tsx",
+      "contentHash": "032287f907f31f6393ff3a09d534189d5f8ba1525582dc3f428d6591ffaef975",
+      "functions": [
+        {
+          "name": "formatDate",
+          "params": [
+            "dateStr"
+          ],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "sentimentLabel",
+          "params": [
+            "score"
+          ],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "Spinner",
+          "params": [],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "SmallSpinner",
+          "params": [],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "ClassificationPanel",
+          "params": [
+            "{ cls }"
+          ],
+          "exported": false,
+          "lineCount": 50
+        },
+        {
+          "name": "AgentRunPanel",
+          "params": [
+            "{ run }"
+          ],
+          "exported": false,
+          "lineCount": 60
+        },
+        {
+          "name": "DraftPanel",
+          "params": [
+            "{\n  draft,\n  onApprove,\n  onEdit,\n  approving,\n  editing,\n}"
+          ],
+          "exported": false,
+          "lineCount": 96
+        },
+        {
+          "name": "Section",
+          "params": [
+            "{ title, children }"
+          ],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "ThreadWorkspace",
+          "params": [],
+          "exported": true,
+          "lineCount": 328
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "react",
+          "specifiers": [
+            "useState"
+          ]
+        },
+        {
+          "source": "react-router-dom",
+          "specifiers": [
+            "useParams",
+            "useNavigate"
+          ]
+        },
+        {
+          "source": "@tanstack/react-query",
+          "specifiers": [
+            "useQuery",
+            "useMutation",
+            "useQueryClient"
+          ]
+        },
+        {
+          "source": "../api/client",
+          "specifiers": [
+            "getThread",
+            "getMessage",
+            "triggerAgentRun",
+            "approveDraft",
+            "patchDraft"
+          ]
+        },
+        {
+          "source": "../api/client",
+          "specifiers": [
+            "Message",
+            "AgentRun",
+            "Draft",
+            "Classification"
+          ]
+        }
+      ],
+      "exports": [
+        "ThreadWorkspace"
+      ],
+      "totalLines": 593,
+      "hasStructuralAnalysis": true
+    },
+    "frontend/tailwind.config.js": {
+      "filePath": "frontend/tailwind.config.js",
+      "contentHash": "2248bf828c19499e4a34a9d6696bc862cd53989239b7b4a61a76eef20bfacb79",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": true
+    },
+    "frontend/tsconfig.json": {
+      "filePath": "frontend/tsconfig.json",
+      "contentHash": "e807ecb53244818d62d86b582cb4f9f407d2e6d0cd11e314e8d0ad12b2b7c79e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 21,
+      "hasStructuralAnalysis": false
+    },
+    "frontend/vite.config.ts": {
+      "filePath": "frontend/vite.config.ts",
+      "contentHash": "09c8910c66d37dc83f0c6f083c7a59f785993b7b917582b99141eb36ef43892c",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vite",
+          "specifiers": [
+            "defineConfig"
+          ]
+        },
+        {
+          "source": "@vitejs/plugin-react",
+          "specifiers": [
+            "react"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": true
+    },
+    "progress.md": {
+      "filePath": "progress.md",
+      "contentHash": "8111727da00e08d0cb66a2c5830d6614e3f2181f98a2f17e92a18e0a2ad5ceea",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 357,
+      "hasStructuralAnalysis": false
+    }
+  }
+}

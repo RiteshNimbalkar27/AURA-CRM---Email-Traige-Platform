@@ -3,7 +3,7 @@
 > Supervised, RAG-grounded email triage with a Dual-Agent Critic & Golden Memory Active Learning Flywheel for B2B support inboxes.
 > **Synthetic demo data only. No real customer or PII data.**
 
-[![Phase](https://img.shields.io/badge/phases-0--4%20complete-green)]
+![Phase](https://img.shields.io/badge/phases-0--4%20complete-green)
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1.0-blue)](backend/openapi.json)
 
 ## Overview
@@ -172,6 +172,23 @@ Copy `.env.example` to `.env` and configure:
 | `OPENROUTER_API_KEY` | Yes | OpenRouter API key |
 | `LLM_MODEL` | Yes | Model ID (`deepseek/deepseek-v4-flash-0731`) |
 | `SYNTHETIC_DATA_ONLY` | Yes | Must be `true` — guards against real PII |
+
+## Seeded Demo Accounts
+
+| Role | Email | Password | Capabilities |
+|---|---|---|---|
+| **Operator** | `operator@nexus.example` | `operator_password_2024` | Triage, dry-run/run agent, edit drafts, capture Golden Memory diffs, approve simulated sends |
+| **Supervisor** | `supervisor@nexus.example` | `supervisor_password_2024` | All Operator actions + resolve High/Critical escalations, legal flags, and at-risk account status |
+
+> Change default credentials and `SECRET_KEY` before any non-local deployment.
+
+## Security Notes & Data Handling
+
+- `SYNTHETIC_DATA_ONLY=true` is enforced before every external LLM API call.
+- Real customer data and PII must never be ingested into this system.
+- All secrets are outside source control (`.env` is gitignored).
+- Role-based access (`operator` / `supervisor`) is enforced server-side on all protected endpoints.
+- `.gitignore` excludes `.env`, `data/`, and any files matching `*_real_*`, `*_live_*`, or `*_production_*`.
 
 ## Project Documentation
 

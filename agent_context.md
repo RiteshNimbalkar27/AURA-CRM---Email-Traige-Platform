@@ -55,18 +55,19 @@ d:\Code\EDAI Email\
 │   │   ├── api\                 # FastAPI routers (auth, ingest, threads, agent, analytics...)
 │   │   ├── services\            # Business logic (gemini_adapter, web_enrichment...)
 │   │   ├── intelligence\        # prefilter.py, classifier.py, sentiment_trend.py
-│   │   ├── agent\               # react_loop.py + tools/
+│   │   ├── agent\               # react_loop.py, critic.py, memory.py + tools/
 │   │   ├── rag\                 # embedder.py, retriever.py
 │   │   └── worker\              # ARQ async worker tasks
-│   ├── alembic\                 # DB migrations
+│   ├── alembic\                 # DB migrations (001, 002)
 │   ├── kb_documents\            # 6 Markdown policy files
 │   ├── fixtures\                # 5 synthetic scenario JSONs
-│   ├── scripts\                 # seed.py, seed_kb.py
-│   └── tests\                   # unit + integration tests
+│   ├── scripts\                 # seed.py, seed_kb.py, export_openapi.py
+│   ├── openapi.json             # Exported OpenAPI 3.1.0 spec
+│   └── tests\                   # unit, scenario, critic/memory, and benchmark tests
 ├── frontend\
 │   └── src\
-│       ├── pages\               # MissionControl, ThreadWorkspace, Analytics
-│       ├── components\
+│       ├── pages\               # MissionControl, ThreadWorkspace, Queues, Analytics, GoldenMemory
+│       ├── components\          # Layout, ProtectedRoute, AuditCard, DraftDiffModal, ComposeEmailModal, ScenarioReplayModal, AuditLogModal
 │       ├── hooks\
 │       └── api\                 # HTTP client
 ├── docker-compose.yml           # Full stack (for demo)
@@ -80,7 +81,7 @@ d:\Code\EDAI Email\
 
 ---
 
-## Database Entities (15 total)
+## Database Entities (16 total)
 
 | Entity | Key Notes |
 |---|---|
@@ -94,12 +95,13 @@ d:\Code\EDAI Email\
 | `kb_chunks` | 384-dim pgvector embedding; ivfflat cosine index |
 | `rag_retrievals` | Records every retrieval (chunk, rank, score, timestamp) |
 | `agent_runs` | One per processed email; JSONB trace (redacted); dry-run flag |
-| `drafts` | Approval-required; citations required; reject if Critical |
+| `drafts` | Approval-required; citations required; JSONB `audit_report`; reject if Critical |
 | `tickets` | Source message + queue + status |
 | `escalations` | Priority + queue; Supervisor-resolvable for High/Critical |
 | `legal_flags` | Issue type + status; Supervisor-resolvable |
 | `market_intel_cache` | Web enrichment results; 6h TTL |
 | `audit_log` | **Immutable** append-only; records every agent run, approval, action |
+| `golden_examples` | Operator-verified draft corrections; 384-dim pgvector embedding (`hnsw`), `correction_tag`, `is_active` |
 
 ---
 
@@ -108,10 +110,11 @@ d:\Code\EDAI Email\
 | Area | Endpoints |
 |---|---|
 | Auth | POST /auth/login, POST /auth/logout, GET /auth/me |
-| Ingestion | POST /api/ingest, POST /api/replay, GET /api/jobs/{job_id} |
+| Ingestion | POST /api/ingest, GET /api/scenarios, POST /api/replay, GET /api/jobs/{job_id} |
 | Inbox/Thread | GET /api/dashboard/stats, GET /api/threads, GET /api/threads/{id}, GET /api/messages/{id} |
-| Agent/Actions | POST /api/messages/{id}/agent-runs, GET /api/agent-runs/{id}, PATCH /api/drafts/{id}, POST /api/drafts/{id}/approve, GET /api/tickets, GET /api/escalations, GET /api/legal-flags |
-| CRM/Analytics | GET /api/contacts/{email}, PATCH /api/contacts/{email}/status, GET /api/analytics/sentiment-trend, GET /api/analytics/category-breakdown, GET /api/analytics/at-risk-accounts |
+| Agent/Actions | POST /api/messages/{id}/agent-runs, GET /api/agent-runs/{id}, PATCH /api/drafts/{id}, POST /api/drafts/{id}/approve, GET/PATCH /api/tickets, GET/PATCH /api/escalations, GET/PATCH /api/legal-flags |
+| Golden Memory | GET /api/golden-examples, GET /api/golden-examples/search, POST /api/golden-examples, POST /api/golden-examples/capture-diff, PATCH /api/golden-examples/{id} |
+| CRM/Analytics | GET /api/contacts/{email}, PATCH /api/contacts/{email}/status, GET /api/analytics/overview, GET /api/analytics/sentiment-trend, GET /api/analytics/category-breakdown, GET /api/analytics/at-risk-accounts |
 | RAG/Web/Audit | GET /api/rag/search, GET /api/market-intelligence, GET /api/audit/{entity_type}/{entity_id}, GET /health |
 
 ---

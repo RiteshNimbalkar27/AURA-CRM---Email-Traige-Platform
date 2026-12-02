@@ -29,11 +29,15 @@ import logging
 import uuid
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.agent.critic import audit_draft
+from app.agent.memory import retrieve_golden_examples
 from app.models.agent import Draft
+from app.models.audit import AuditLog
 from app.models.email import Message
+from app.models.intelligence import Classification
 from app.models.knowledge import KBChunk, KBDocument
 from app.rag.retriever import retrieve_and_record, retrieve_chunks
 from app.services.llm_adapter import get_llm_adapter
@@ -49,6 +53,7 @@ def make_draft_reply(
     message_id: uuid.UUID,
     dry_run: bool = False,
     urgency: str | None = None,
+    category: str | None = None,
 ):
     """
     Factory that returns the ``draft_reply`` async callable with all
@@ -203,25 +208,60 @@ def make_draft_reply(
                 )
 
             # ------------------------------------------------------------------
-            # 3. Generate draft via LLM
+            # 2b. Retrieve Golden Memory few-shot examples (active corrections)
+            # ------------------------------------------------------------------
+            effective_category = category
+            if not effective_category:
+                cls_res = await db.execute(
+                    select(Classification)
+                    .where(Classification.message_id == message.id)
+                    .order_by(desc(Classification.created_at))
+                    .limit(1)
+                )
+                latest_cls = cls_res.scalar_one_or_none()
+                effective_category = latest_cls.category if latest_cls else None
+
+            golden_examples = await retrieve_golden_examples(
+                query=f"{message_context['subject']} {message_context['body'][:400]}",
+                db=db,
+                category=effective_category,
+                max_results=2,
+            )
+
+            # ------------------------------------------------------------------
+            # 3. Generate draft via LLM (with Golden Memory few-shot injection)
             # ------------------------------------------------------------------
             adapter = get_llm_adapter()
             draft_body = await adapter.generate_draft(
                 message_context=message_context,
                 policy_chunks=policy_chunks,
                 tone=tone,
+                golden_examples=golden_examples,
             )
 
             # ------------------------------------------------------------------
-            # 4. Build citation list from resolved chunks
+            # 4. Build citation list from resolved chunks & run Critic audit
             # ------------------------------------------------------------------
             citations = [
                 {
                     "document_id": c["document_id"],
                     "chunk_id": c["chunk_id"],
+                    "title": c.get("title"),
                 }
                 for c in policy_chunks
             ]
+
+            audit_report_obj = await audit_draft(
+                message_context={
+                    **message_context,
+                    "urgency": urgency or "medium",
+                    "category": effective_category or "general_inquiry",
+                },
+                draft_body=draft_body,
+                policy_chunks=policy_chunks,
+                citations=citations,
+            )
+            audit_report = audit_report_obj.model_dump()
 
             # ------------------------------------------------------------------
             # 5. Persist Draft row (skipped in dry_run)
@@ -239,14 +279,33 @@ def make_draft_reply(
                     body=draft_body,
                     tone=tone,
                     citations=citations,
+                    audit_report=audit_report,
                     status="pending_approval",
                 )
                 db.add(draft_row)
                 await db.flush()
                 draft_id = str(draft_row.id)
+                db.add(
+                    AuditLog(
+                        actor_id=None,
+                        actor_email="system@aura.agent",
+                        action="draft.created",
+                        entity_type="draft",
+                        entity_id=draft_row.id,
+                        change_metadata={
+                            "agent_run_id": str(agent_run_id),
+                            "tone": tone,
+                            "grounding_score": audit_report.get("grounding_score"),
+                            "hallucination_risk": audit_report.get("hallucination_risk"),
+                        },
+                    )
+                )
+                await db.flush()
                 logger.info(
-                    "draft_reply: persisted Draft id=%s for message_id=%s",
+                    "draft_reply: persisted Draft id=%s (grounding=%s, risk=%s) for message_id=%s",
                     draft_id,
+                    audit_report.get("grounding_score"),
+                    audit_report.get("hallucination_risk"),
                     message_id_str,
                 )
 
@@ -257,6 +316,8 @@ def make_draft_reply(
                     "draft_id": draft_id,
                     "body": draft_body,
                     "citations": citations,
+                    "audit_report": audit_report,
+                    "golden_examples_used": len(golden_examples),
                     "requires_approval": True,
                 },
             }

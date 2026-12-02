@@ -6,6 +6,7 @@ const TOKEN_KEY = 'aura_token'
 interface DecodedUser {
   sub: string
   email?: string
+  role?: string
   exp: number
 }
 

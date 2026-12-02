@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getDashboardStats, getThreads } from '../api/client'
 import type { Thread, DashboardStats } from '../api/client'
+import ComposeEmailModal from '../components/ComposeEmailModal'
+import ScenarioReplayModal from '../components/ScenarioReplayModal'
 
 // ─── Urgency: critical gets red dot, rest are plain text ─────────────────────
 function UrgencyCell({ urgency }: { urgency: string }) {
@@ -41,16 +43,21 @@ const Spinner = () => (
 
 export default function MissionControl() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
 
   const [queue, setQueue] = useState('')
   const [urgency, setUrgency] = useState('')
   const [status, setStatus] = useState('')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
+  const [composeOpen, setComposeOpen] = useState(false)
+  const [replayOpen, setReplayOpen] = useState(false)
+  const [hasPendingJobs, setHasPendingJobs] = useState(false)
 
   const { data: stats, isLoading: statsLoading } = useQuery<DashboardStats>({
     queryKey: ['dashboard-stats'],
     queryFn: getDashboardStats,
+    refetchInterval: hasPendingJobs ? 3000 : false,
   })
 
   const {
@@ -59,15 +66,20 @@ export default function MissionControl() {
     isError: threadsError,
   } = useQuery({
     queryKey: ['threads', { queue, urgency, status, search, page }],
-    queryFn: () =>
-      getThreads({
+    queryFn: async () => {
+      const res = await getThreads({
         page,
         page_size: 20,
         queue: queue || undefined,
         urgency: urgency || undefined,
         status: status || undefined,
         search: search || undefined,
-      }),
+      })
+      const pending = (res.threads ?? []).some((t) => !t.classification)
+      setHasPendingJobs(pending)
+      return res
+    },
+    refetchInterval: hasPendingJobs ? 3000 : false,
   })
 
   const threads: Thread[] = threadsData?.threads ?? []
@@ -79,9 +91,33 @@ export default function MissionControl() {
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="border-b border-gray-200 px-6 py-3 flex items-center justify-between">
-        <div>
+      <div className="border-b border-gray-200 px-6 py-3 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
           <h2 className="text-sm font-semibold text-gray-900">Inbox</h2>
+          <button
+            type="button"
+            onClick={() => setComposeOpen(true)}
+            className="px-2.5 py-1 text-xs font-medium bg-gray-900 hover:bg-gray-800 text-white"
+          >
+            + Compose Email
+          </button>
+          <button
+            type="button"
+            onClick={() => setReplayOpen(true)}
+            className="px-2.5 py-1 text-xs border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 font-medium"
+          >
+            Replay Scenario
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              queryClient.invalidateQueries({ queryKey: ['threads'] })
+              queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] })
+            }}
+            className="px-2.5 py-1 text-xs border border-gray-300 bg-white hover:bg-gray-50 text-gray-700"
+          >
+            Refresh
+          </button>
         </div>
 
         {!statsLoading && stats && (
@@ -143,7 +179,7 @@ export default function MissionControl() {
           <option value="">All queues</option>
           <option value="security">Security</option>
           <option value="legal_compliance">Legal / Compliance</option>
-          <option value="reputation">Reputation</option>
+          <option value="reputation_retention">Reputation</option>
           <option value="support_operations">Support</option>
         </select>
 
@@ -191,6 +227,28 @@ export default function MissionControl() {
           </button>
         )}
       </div>
+
+      {/* Live Job Polling Banner */}
+      {(hasPendingJobs || (stats?.unclassified ?? 0) > 0) && (
+        <div className="border-b border-amber-200 bg-amber-50 px-6 py-2 flex items-center justify-between text-xs text-amber-800">
+          <div className="flex items-center gap-2">
+            <span className="inline-block w-3 h-3 border-2 border-amber-700 border-t-transparent rounded-full animate-spin" />
+            <span>
+              Background classification in progress ({stats?.unclassified ?? 'pending'} unclassified) — auto-polling every 3s...
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              queryClient.invalidateQueries({ queryKey: ['threads'] })
+              queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] })
+            }}
+            className="underline font-medium"
+          >
+            Poll now
+          </button>
+        </div>
+      )}
 
       {/* Thread table */}
       <div className="flex-1 overflow-y-auto">
@@ -322,6 +380,33 @@ export default function MissionControl() {
           </>
         )}
       </div>
+
+      {composeOpen && (
+        <ComposeEmailModal
+          onClose={() => setComposeOpen(false)}
+          onSuccess={(res) => {
+            setComposeOpen(false)
+            queryClient.invalidateQueries({ queryKey: ['threads'] })
+            queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] })
+            if (res.thread_id) {
+              navigate(`/threads/${res.thread_id}`)
+            }
+          }}
+        />
+      )}
+
+      {replayOpen && (
+        <ScenarioReplayModal
+          onClose={() => setReplayOpen(false)}
+          onReplayed={(res) => {
+            queryClient.invalidateQueries({ queryKey: ['threads'] })
+            queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] })
+            if (res.status === 'queued') {
+              setHasPendingJobs(true)
+            }
+          }}
+        />
+      )}
     </div>
   )
 }

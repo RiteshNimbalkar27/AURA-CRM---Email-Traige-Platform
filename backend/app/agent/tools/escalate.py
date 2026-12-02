@@ -19,6 +19,7 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.agent import Escalation
+from app.models.audit import AuditLog
 
 logger = logging.getLogger(__name__)
 
@@ -137,6 +138,21 @@ def make_escalate_to_human(
                 db.add(escalation)
                 await db.flush()
                 escalation_id = str(escalation.id)
+                db.add(
+                    AuditLog(
+                        actor_id=None,
+                        actor_email="system@aura.agent",
+                        action="escalation.created",
+                        entity_type="escalation",
+                        entity_id=escalation.id,
+                        change_metadata={
+                            "agent_run_id": str(agent_run_id),
+                            "queue": queue,
+                            "priority": priority,
+                        },
+                    )
+                )
+                await db.flush()
                 logger.info(
                     "escalate_to_human: persisted Escalation id=%s "
                     "queue=%s priority=%s message_id=%s",

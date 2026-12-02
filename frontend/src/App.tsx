@@ -3,6 +3,8 @@ import Login from './pages/Login'
 import MissionControl from './pages/MissionControl'
 import ThreadWorkspace from './pages/ThreadWorkspace'
 import Analytics from './pages/Analytics'
+import GoldenMemory from './pages/GoldenMemory'
+import Queues from './pages/Queues'
 import ProtectedRoute from './components/ProtectedRoute'
 
 export default function App() {
@@ -15,7 +17,9 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route path="/inbox" element={<MissionControl />} />
         <Route path="/threads/:threadId" element={<ThreadWorkspace />} />
+        <Route path="/queues" element={<Queues />} />
         <Route path="/analytics" element={<Analytics />} />
+        <Route path="/golden-memory" element={<GoldenMemory />} />
       </Route>
 
       {/* Root redirect */}

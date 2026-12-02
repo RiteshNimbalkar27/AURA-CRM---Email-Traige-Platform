@@ -30,6 +30,119 @@ settings = get_settings()
 # Task: classify_message_task
 # ---------------------------------------------------------------------------
 
+async def run_classification_pipeline(
+    db: AsyncSession,
+    message: Message,
+    subject: str,
+    body: str,
+) -> dict[str, Any]:
+    """
+    Run the two-layer intelligence pipeline on an existing Message row using the
+    caller's AsyncSession, persist Classification, update Thread.queue, and update
+    Message.job_status.
+    """
+    # 1. Mark as processing
+    message.job_status = "processing"
+    db.add(message)
+    await db.flush()
+
+    # 2. Build thread context (last 5 messages in thread for LLM context)
+    thread_context: list[dict] = []
+    if message.thread_id:
+        ctx_result = await db.execute(
+            select(Message)
+            .where(
+                Message.thread_id == message.thread_id,
+                Message.id != message.id,
+            )
+            .order_by(Message.received_at.desc())
+            .limit(5)
+        )
+        prior_messages = ctx_result.scalars().all()
+        thread_context = [
+            {
+                "received_at": str(m.received_at),
+                "sender_email": m.sender_email,
+                "body_excerpt": (m.body_sanitized or "")[:500],
+            }
+            for m in reversed(prior_messages)
+        ]
+
+    # Prepend current sender for prefilter internal domain check
+    thread_context_with_sender = [
+        {
+            "received_at": str(message.received_at),
+            "sender_email": message.sender_email,
+            "body_excerpt": body[:500],
+        }
+    ] + thread_context
+
+    # 3. Run the two-layer intelligence pipeline
+    try:
+        result = await classify_message(
+            subject=subject,
+            body=body,
+            thread_context=thread_context_with_sender,
+        )
+    except ValueError as e:
+        logger.warning("Message %s blocked by prefilter: %s", message.id, e)
+        message.job_status = "failed"
+        db.add(message)
+        await db.commit()
+        return {"ok": False, "error": str(e), "blocked": True}
+
+    # 4. Persist the Classification row
+    classification = Classification(
+        id=uuid.uuid4(),
+        message_id=message.id,
+        thread_id=message.thread_id,
+        contact_id=message.contact_id,
+        category=result.category,
+        urgency=result.urgency,
+        sentiment_score=result.sentiment_score,
+        confidence=result.confidence,
+        human_review_required=result.human_review_required,
+        entities=result.entities,
+        rationale=result.rationale,
+        proposed_action=result.proposed_action,
+        model_name=result.model_name,
+    )
+    db.add(classification)
+
+    # 5. Route the thread to the appropriate queue
+    queue = _category_to_queue(result.category, result.urgency)
+    if message.thread_id:
+        thread_result = await db.execute(
+            select(Thread).where(Thread.id == message.thread_id)
+        )
+        thread = thread_result.scalar_one_or_none()
+        if thread:
+            thread.queue = queue
+            db.add(thread)
+
+    # 6. Mark message as completed
+    message.job_status = "completed"
+    db.add(message)
+    await db.commit()
+
+    logger.info(
+        "Classification pipeline complete: message_id=%s category=%s urgency=%s queue=%s",
+        message.id, result.category, result.urgency, queue,
+    )
+
+    return {
+        "ok": True,
+        "message_id": str(message.id),
+        "category": result.category,
+        "urgency": result.urgency,
+        "sentiment_score": result.sentiment_score,
+        "confidence": result.confidence,
+        "human_review_required": result.human_review_required,
+        "proposed_action": result.proposed_action,
+        "queue": queue,
+    }
+
+
 async def classify_message_task(
     ctx: dict,
     message_id: str,
@@ -64,7 +177,6 @@ async def classify_message_task(
 
     try:
         async with async_session() as db:
-            # 1. Fetch the message for thread context
             msg_result = await db.execute(
                 select(Message).where(Message.id == uuid.UUID(message_id))
             )
@@ -74,110 +186,12 @@ async def classify_message_task(
                 logger.error("classify_message_task: message_id=%s not found", message_id)
                 return {"ok": False, "error": f"Message {message_id} not found"}
 
-            # 2. Mark as processing
-            message.job_status = "processing"
-            db.add(message)
-            await db.flush()
-
-            # 3. Build thread context (last 5 messages in thread for LLM context)
-            thread_context: list[dict] = []
-            if message.thread_id:
-                ctx_result = await db.execute(
-                    select(Message)
-                    .where(
-                        Message.thread_id == message.thread_id,
-                        Message.id != message.id,  # exclude current message
-                    )
-                    .order_by(Message.received_at.desc())
-                    .limit(5)
-                )
-                prior_messages = ctx_result.scalars().all()
-                thread_context = [
-                    {
-                        "received_at": str(m.received_at),
-                        "sender_email": m.sender_email,
-                        "body_excerpt": (m.body_sanitized or "")[:500],
-                    }
-                    for m in reversed(prior_messages)  # chronological order
-                ]
-
-            # Prepend current sender for prefilter internal domain check
-            thread_context_with_sender = [
-                {
-                    "received_at": str(message.received_at),
-                    "sender_email": message.sender_email,
-                    "body_excerpt": body[:500],
-                }
-            ] + thread_context
-
-            # 4. Run the two-layer intelligence pipeline
-            try:
-                result = await classify_message(
-                    subject=subject,
-                    body=body,
-                    thread_context=thread_context_with_sender,
-                )
-            except ValueError as e:
-                # BLOCKED by prefilter (spam/scam)
-                logger.warning(
-                    "Message %s blocked by prefilter: %s", message_id, e
-                )
-                message.job_status = "failed"
-                db.add(message)
-                await db.commit()
-                return {"ok": False, "error": str(e), "blocked": True}
-
-            # 5. Persist the Classification row
-            classification = Classification(
-                id=uuid.uuid4(),
-                message_id=message.id,
-                thread_id=message.thread_id,
-                contact_id=message.contact_id,
-                category=result.category,
-                urgency=result.urgency,
-                sentiment_score=result.sentiment_score,
-                confidence=result.confidence,
-                human_review_required=result.human_review_required,
-                entities=result.entities,
-                rationale=result.rationale,
-                proposed_action=result.proposed_action,
-                model_name=result.model_name,
+            return await run_classification_pipeline(
+                db=db,
+                message=message,
+                subject=subject,
+                body=body,
             )
-            db.add(classification)
-
-            # 6. Route the thread to the appropriate queue
-            queue = _category_to_queue(result.category, result.urgency)
-            if message.thread_id:
-                thread_result = await db.execute(
-                    select(Thread).where(Thread.id == message.thread_id)
-                )
-                thread = thread_result.scalar_one_or_none()
-                if thread:
-                    thread.queue = queue
-                    db.add(thread)
-
-            # 7. Mark message as completed
-            message.job_status = "completed"
-            db.add(message)
-
-            await db.commit()
-
-        logger.info(
-            "classify_message_task complete: message_id=%s category=%s urgency=%s queue=%s",
-            message_id, result.category, result.urgency, queue,
-        )
-
-        return {
-            "ok": True,
-            "message_id": message_id,
-            "category": result.category,
-            "urgency": result.urgency,
-            "sentiment_score": result.sentiment_score,
-            "confidence": result.confidence,
-            "human_review_required": result.human_review_required,
-            "proposed_action": result.proposed_action,
-            "queue": queue,
-        }
 
     except Exception as e:
         logger.error(

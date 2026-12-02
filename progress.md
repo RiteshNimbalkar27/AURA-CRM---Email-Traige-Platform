@@ -4,6 +4,54 @@ Updated after each work session. Most recent entry at the top.
 
 ---
 
+## Session 6 — 2026-12-02
+
+**Agent:** Antigravity (Gemini 4 Hydrogen)
+
+### Completed
+
+- [x] **Phase 3A: Database & Backend Critic / Auditor**:
+  - Created `GoldenExample` model (`backend/app/models/golden_memory.py`) and added `Draft.audit_report` (`JSONB`) in `backend/app/models/agent.py`
+  - Added Alembic migration `backend/alembic/versions/002_phase3a_golden_examples_and_audit.py` creating `golden_examples` (`vector(384)` + `hnsw` cosine index) and `drafts.audit_report`
+  - Built `backend/app/agent/critic.py` — Adversarial Critic / Judge (`audit_draft`) computing `grounding_score` (0–100), `hallucination_risk` (`Low | Medium | High`), `citation_check`, `pii_tone_check`, `requires_override`, and deterministic safety caps with graceful fallback
+  - Built `backend/app/api/golden_memory_api.py` (`GET /api/golden-examples`, `GET /api/golden-examples/search`, `POST /api/golden-examples`, `POST /api/golden-examples/capture-diff`, `PATCH /api/golden-examples/{id}`) with `AuditLog` tracking and registered in `backend/app/main.py`
+
+- [x] **Phase 3B: ReAct Generator Memory Integration**:
+  - Created `backend/app/agent/memory.py` (`retrieve_golden_examples`) for pgvector similarity search over active Golden Examples
+  - Integrated Golden Memory few-shot injection into `backend/app/agent/react_loop.py`, `backend/app/agent/tools/draft_reply.py`, and `backend/app/services/llm_adapter.py`
+  - Wired `audit_draft` automatically after draft generation in `draft_reply.py`, persisting `drafts.audit_report`, and updated `PATCH /api/drafts/{id}` to re-audit edited drafts
+  - Enforced approval soft-lock in `POST /api/drafts/{id}/approve` when `grounding_score < 70` or `hallucination_risk == 'High'` (requires edit or explicit `override_audit: true` with `AuditLog` entry)
+  - Updated `AgentRunResponse`/`AgentRunDetailResponse` (`audit_summary`) and `GET /api/messages/{id}` (`body`, `citations`, `audit_report`)
+
+- [x] **Phase 3C: Frontend Workspace Audit Card & Diff Modal**:
+  - Built `frontend/src/components/AuditCard.tsx` showing Grounding Score bar, Hallucination Risk, Citation Verification checklist, PII/Tone guard, and audit findings
+  - Built `frontend/src/components/DraftDiffModal.tsx` with line-by-line LCS visual diff and 1-click failure taxonomy tagging (`Policy Fix`, `Hallucination`, `Tone Adjustment`, `Missing Context`)
+  - Updated `frontend/src/pages/ThreadWorkspace.tsx` and `frontend/src/api/client.ts` with soft-lock warning, explicit override checkbox/rationale, and diff capture on draft edit
+
+- [x] **Phase 3D: Golden Memory Dashboard View (`/golden-memory`)**:
+  - Built `frontend/src/pages/GoldenMemory.tsx` with search, category filter, failure tag filter, active/retired filter, expandable original vs. verified diff viewer, and Active/Retire toggle switches
+  - Registered `/golden-memory` route in `frontend/src/App.tsx` and added sidebar link in `frontend/src/components/Layout.tsx`
+
+- [x] **Phase 4: Architecture Docs, OpenAPI Export, Benchmarks & Docker Validation**:
+  - Created `backend/scripts/export_openapi.py` and exported OpenAPI `3.1.0` spec to `backend/openapi.json` (30 paths, 31 operations)
+  - Created `backend/tests/test_benchmarks.py` and documented observed latency metrics in `BENCHMARKS.md` (pre-filter `8.34 µs`, deterministic critic `14.91 µs`, semantic diff `18.73 µs`, warm `all-MiniLM-L6-v2` `10.46 ms`; DB test skipped while Docker daemon offline)
+  - Updated `README.md`, `PROJECT_FLOW_AND_ARCHITECTURE.md`, `AURA_Pipeline_Pseudocode.md`, `agent_context.md`, and `progress.md`
+  - Validated `docker-compose.yml` & `docker-compose.dev.yml` (removed obsolete `version` attribute) and updated `frontend/nginx.conf` (`/health` proxy)
+
+- [x] **Custom Email Compose & Interactive Analytics Upgrades**:
+  - Added `classify_now` inline classification mode to `POST /api/ingest` (`backend/app/api/ingest.py`, `backend/app/schemas/ingest.py`, shared `run_classification_pipeline` in `backend/app/worker/tasks.py`)
+  - Built `frontend/src/components/ComposeEmailModal.tsx` and `+ Compose Email` / `Refresh` controls in `MissionControl.tsx` (supports custom typed emails, templates, optional thread linking, and immediate classification)
+  - Added `GET /api/analytics/overview` in `backend/app/api/crm_api.py` and `category` filtering on `/api/analytics/sentiment-trend`
+  - Upgraded `frontend/src/pages/Analytics.tsx` with time-range buttons (`7D/14D/30D/90D`), category/queue/sender cross-filtering, Sentiment vs. Volume/Risk toggle, Bar vs. Donut category chart toggle, Urgency & Queue charts, Critic/Golden Memory quality metrics, Top Senders & Supervisor At-Risk resolve actions, and CSV/JSON export
+
+- [x] **Operations Queues, Scenario Replay, Live Polling & Audit Timeline**:
+  - Added `PATCH /api/tickets/{id}`, `PATCH /api/escalations/{id}` (supervisor guard for High/Critical), `PATCH /api/legal-flags/{id}` (supervisor-only), plus `thread_id` in queue list responses and `AuditLog` entries across `react_loop.py`, `draft_reply.py`, `escalate.py`, `ticket.py`, `legal_flag.py`, and `agent_api.py`
+  - Built `frontend/src/pages/Queues.tsx` (`/queues` route + sidebar nav) with Escalations, Legal Flags, and Tickets tabs, filters, resolution notes modal, thread navigation, and Audit Log viewer
+  - Implemented `GET /api/scenarios` and `POST /api/replay` in `backend/app/api/ingest.py` + `frontend/src/components/ScenarioReplayModal.tsx` and auto-polling banners in `MissionControl.tsx` and `ThreadWorkspace.tsx`
+  - Built `frontend/src/components/AuditLogModal.tsx` wired to `AgentRun`, `Draft`, `Ticket`, `Escalation`, and `LegalFlag` records
+
+---
+
 ## Session 5 — 2026-10-15
 
 **Agent:** Antigravity (Claude Sonnet 4.6 Thinking)
@@ -319,11 +367,11 @@ Next tasks to build:
 | 1 — Ingestion + Intelligence + RAG | ✅ Complete | Yes — Pipeline, RAG, Ingestion, Inbox APIs, and ARQ worker built & verified |
 | 2 — Agent + Tools + Scenarios | ✅ Complete | Yes — ReAct loop, 6 tools, 7 API endpoints, 6 scenario tests all verified |
 | 3 — Core Web Enrichment & In-House Dashboard | ✅ Complete | Yes — Web enrichment service (6h cache, robots.txt), 7 CRM/analytics API endpoints, production-styled React dashboard (Login, Mission Control, Thread Workspace, Analytics) — verified |
-| 3A — Database & Backend Critic / Auditor | ⬜ Not Started | Spec ready — golden_examples schema, app/agent/critic.py, API endpoints |
-| 3B — ReAct Generator Memory Integration | ⬜ Not Started | Spec ready — pgvector few-shot retrieval in react_loop.py, audit report persistence |
-| 3C — Frontend Workspace Audit Card & Diff Modal | ⬜ Not Started | Spec ready — Compliance & Grounding Audit card, soft-block, visual text diff modal |
-| 3D — Golden Memory Dashboard View | ⬜ Not Started | Spec ready — /golden-memory route, searchable diff table, active/retire toggles |
-| 4 — Architecture Docs + Benchmarks | ⬜ Not Started | Scheduled after Phase 3A-3D completion |
+| 3A — Database & Backend Critic / Auditor | ✅ Complete | Yes — `golden_examples` schema + migration 002, `app/agent/critic.py`, `golden_memory_api.py` |
+| 3B — ReAct Generator Memory Integration | ✅ Complete | Yes — pgvector few-shot retrieval (`memory.py`, `react_loop.py`, `draft_reply.py`), `drafts.audit_report`, soft-lock |
+| 3C — Frontend Workspace Audit Card & Diff Modal | ✅ Complete | Yes — `AuditCard.tsx`, soft-lock override UI, `DraftDiffModal.tsx` with 1-click tags |
+| 3D — Golden Memory Dashboard View | ✅ Complete | Yes — `/golden-memory` route, filters, expandable diffs, active/retire toggles |
+| 4 — Architecture Docs + Benchmarks | ✅ Complete | Yes — `backend/openapi.json` (30 paths / 31 ops), `BENCHMARKS.md`, updated docs & Compose validation |
 
 ---
 

@@ -107,6 +107,37 @@ export interface AgentStep {
   timestamp?: string
 }
 
+export interface CitationCheckResult {
+  passed: boolean
+  cited_chunk_ids: string[]
+  expected_chunk_ids: string[]
+  missing_citations: string[]
+  invalid_citations: string[]
+  details: string
+}
+
+export interface PIIToneCheckResult {
+  pii_detected: boolean
+  tone_appropriate: boolean
+  issues: string[]
+}
+
+export interface AuditReport {
+  draft_id?: string
+  grounding_score: number
+  hallucination_risk: 'Low' | 'Medium' | 'High'
+  citation_check: CitationCheckResult
+  pii_tone_check: PIIToneCheckResult
+  verdict: 'pass' | 'warning' | 'fail'
+  requires_override: boolean
+  summary: string
+  recommendations: string[]
+  audited_at: string
+  override_used?: boolean
+  override_by?: string
+  override_reason?: string
+}
+
 export interface AgentRun {
   id?: number | string
   agent_run_id?: string
@@ -119,6 +150,7 @@ export interface AgentRun {
   tool_calls_count?: number
   result?: Record<string, unknown>
   trace: AgentStep[]
+  audit_summary?: AuditReport | null
   created_at: string
   completed_at?: string
 }
@@ -134,38 +166,123 @@ export interface Draft {
   status: string
   citations?: unknown[]
   citations_count?: number
+  audit_report?: AuditReport | null
   created_at: string
   approved_at?: string
+}
+
+export type CorrectionTag =
+  | 'Policy Fix'
+  | 'Hallucination'
+  | 'Tone Adjustment'
+  | 'Missing Context'
+
+export interface GoldenExample {
+  id: string
+  source_message_id: string | null
+  category: string
+  subject: string | null
+  original_draft: string
+  edited_draft: string
+  semantic_diff: string | null
+  correction_tag: string
+  verified_by: string | null
+  verified_by_email: string | null
+  is_active: boolean
+  similarity?: number
+  created_at: string | null
+  updated_at: string | null
+}
+
+export interface GoldenExamplesParams {
+  category?: string
+  correction_tag?: string
+  is_active?: boolean
+  search?: string
+  limit?: number
+  offset?: number
+}
+
+export interface CaptureDiffPayload {
+  draft_id: string
+  original_draft: string
+  edited_draft: string
+  correction_tag: CorrectionTag
+  category?: string
+}
+
+export interface IngestEmailPayload {
+  external_message_id: string
+  sender_email: string
+  sender_name?: string
+  subject: string
+  body: string
+  received_at: string
+  external_thread_id?: string
+  reply_to_external_id?: string
+  classify_now?: boolean
+}
+
+export interface IngestEmailResponse {
+  message_id: string
+  thread_id: string
+  job_id: string
+  duplicate: boolean
+  status: string
+  classification?: {
+    ok?: boolean
+    category?: string
+    urgency?: string
+    sentiment_score?: number
+    confidence?: number
+    queue?: string
+    blocked?: boolean
+    error?: string
+  } | null
 }
 
 export interface Ticket {
   id?: number | string
   ticket_id?: string
   message_id?: string
+  source_message_id?: string
+  thread_id?: string | null
   ticket_type?: string
   title: string
+  body?: string
   description?: string
   assignee_queue?: string
   priority?: string
   status: string
   created_at: string
+  updated_at?: string
 }
 
 export interface Escalation {
   id?: number | string
   escalation_id?: string
   message_id?: string
-  reason: string
+  source_message_id?: string
+  thread_id?: string | null
+  queue?: string
+  reason?: string
+  brief?: string
   priority?: string
   level?: string
   status: string
+  resolved_by?: string | null
+  resolved_at?: string | null
+  resolution_notes?: string | null
   created_at: string
+  updated_at?: string
 }
 
 export interface LegalFlag {
   id?: number | string
   legal_flag_id?: string
   message_id?: string
+  source_message_id?: string
+  thread_id?: string | null
   flag_type?: string
   issue_type?: string
   description?: string
@@ -173,7 +290,52 @@ export interface LegalFlag {
   severity?: string
   status?: string
   legal_status?: string
+  resolved_by?: string | null
+  resolved_at?: string | null
   created_at: string
+  updated_at?: string
+}
+
+export type AuditEntityType =
+  | 'agent_run'
+  | 'draft'
+  | 'ticket'
+  | 'escalation'
+  | 'legal_flag'
+
+export interface AuditLogEntry {
+  audit_id: string
+  actor_id: string | null
+  actor_email: string
+  action: string
+  entity_type: string
+  entity_id: string
+  change_metadata: Record<string, unknown> | null
+  created_at: string
+}
+
+export interface ScenarioItem {
+  scenario_id: string
+  filename: string
+  version: string
+  description: string
+  message_count: number
+  expected_outcomes: Record<string, unknown>
+}
+
+export interface ReplayResponse {
+  status: string
+  scenario_id: string
+  ingested_count: number
+  thread_id: string | null
+  results: {
+    message_id: string
+    thread_id: string
+    subject: string
+    status: string
+    duplicate: boolean
+    classification?: Record<string, unknown> | null
+  }[]
 }
 
 export interface SentimentTrendPoint {
@@ -203,6 +365,36 @@ export interface AtRiskAccount {
   account_name?: string | null
   at_risk_count: number
   contacts: AtRiskContact[]
+}
+
+export interface AnalyticsOverview {
+  days: number
+  filters: {
+    category: string | null
+    queue: string | null
+  }
+  kpis: {
+    total_classifications: number
+    avg_sentiment: number | null
+    avg_confidence: number | null
+    critical_high_count: number
+    human_review_count: number
+    total_agent_runs: number
+    avg_grounding_score: number | null
+    draft_approval_rate: number
+    total_drafts: number
+    open_escalations: number
+    open_legal_flags: number
+    open_tickets: number
+    active_golden_examples: number
+  }
+  urgency_breakdown: { urgency: string; count: number }[]
+  queue_breakdown: { queue: string; count: number }[]
+  daily_volume: { date: string; total: number; critical_high: number; negative: number }[]
+  agent_outcomes: { outcome: string; count: number }[]
+  critic_risk_breakdown: { risk: string; count: number }[]
+  golden_memory_tags: { tag: string; count: number }[]
+  top_senders: { sender_email: string; count: number; avg_sentiment: number }[]
 }
 
 export interface ThreadsParams {
@@ -288,8 +480,14 @@ export const getAgentRun = async (id: number | string): Promise<AgentRun> => {
 }
 
 /** Approve a draft reply */
-export const approveDraft = async (draftId: number | string): Promise<Draft> => {
-  const { data } = await api.post<Draft>(`/api/drafts/${draftId}/approve`)
+export const approveDraft = async (
+  draftId: number | string,
+  options?: { override_audit?: boolean; override_reason?: string },
+): Promise<Draft> => {
+  const { data } = await api.post<Draft>(
+    `/api/drafts/${draftId}/approve`,
+    options ? options : undefined,
+  )
   return data
 }
 
@@ -304,9 +502,65 @@ export const patchDraft = async (
   return data
 }
 
+/** Fetch Golden Memory examples */
+export const getGoldenExamples = async (
+  params: GoldenExamplesParams = {},
+): Promise<{ golden_examples: GoldenExample[]; count: number }> => {
+  const { data } = await api.get<{ golden_examples: GoldenExample[]; count: number }>(
+    '/api/golden-examples',
+    { params },
+  )
+  return data
+}
+
+/** Capture an operator draft edit diff into Golden Memory */
+export const captureDraftDiff = async (
+  payload: CaptureDiffPayload,
+): Promise<GoldenExample> => {
+  const { data } = await api.post<GoldenExample>(
+    '/api/golden-examples/capture-diff',
+    payload,
+  )
+  return data
+}
+
+/** Toggle active state or update tag on a Golden Example */
+export const updateGoldenExample = async (
+  exampleId: string,
+  payload: { is_active?: boolean; correction_tag?: string },
+): Promise<GoldenExample> => {
+  const { data } = await api.patch<GoldenExample>(
+    `/api/golden-examples/${exampleId}`,
+    payload,
+  )
+  return data
+}
+
+/** Ingest a custom typed email into AURA */
+export const ingestEmail = async (
+  payload: IngestEmailPayload,
+): Promise<IngestEmailResponse> => {
+  const { data } = await api.post<IngestEmailResponse>('/api/ingest', payload)
+  return data
+}
+
 /** Fetch tickets list */
 export const getTickets = async (params: TicketsParams = {}): Promise<Ticket[]> => {
-  const { data } = await api.get<Ticket[]>('/api/tickets', { params })
+  const { data } = await api.get<{ tickets?: Ticket[] } | Ticket[]>('/api/tickets', {
+    params,
+  })
+  return Array.isArray(data) ? data : data?.tickets ?? []
+}
+
+/** Update ticket status */
+export const updateTicketStatus = async (
+  ticketId: string,
+  status: 'open' | 'in_progress' | 'resolved',
+): Promise<{ id: string; status: string }> => {
+  const { data } = await api.patch<{ id: string; status: string }>(
+    `/api/tickets/${ticketId}`,
+    { status },
+  )
   return data
 }
 
@@ -314,7 +568,22 @@ export const getTickets = async (params: TicketsParams = {}): Promise<Ticket[]> 
 export const getEscalations = async (
   params: EscalationsParams = {},
 ): Promise<Escalation[]> => {
-  const { data } = await api.get<Escalation[]>('/api/escalations', { params })
+  const { data } = await api.get<{ escalations?: Escalation[] } | Escalation[]>(
+    '/api/escalations',
+    { params },
+  )
+  return Array.isArray(data) ? data : data?.escalations ?? []
+}
+
+/** Update or resolve an escalation */
+export const updateEscalationStatus = async (
+  escalationId: string,
+  payload: { status: 'open' | 'in_progress' | 'resolved'; resolution_notes?: string },
+): Promise<{ id: string; status: string }> => {
+  const { data } = await api.patch<{ id: string; status: string }>(
+    `/api/escalations/${escalationId}`,
+    payload,
+  )
   return data
 }
 
@@ -322,20 +591,97 @@ export const getEscalations = async (
 export const getLegalFlags = async (
   params: LegalFlagsParams = {},
 ): Promise<LegalFlag[]> => {
-  const { data } = await api.get<LegalFlag[]>('/api/legal-flags', { params })
+  const { data } = await api.get<{ legal_flags?: LegalFlag[] } | LegalFlag[]>(
+    '/api/legal-flags',
+    { params },
+  )
+  return Array.isArray(data) ? data : data?.legal_flags ?? []
+}
+
+/** Update or resolve a legal flag (supervisor only) */
+export const updateLegalFlagStatus = async (
+  flagId: string,
+  legalStatus: 'open' | 'under_review' | 'resolved',
+): Promise<{ id: string; legal_status: string }> => {
+  const { data } = await api.patch<{ id: string; legal_status: string }>(
+    `/api/legal-flags/${flagId}`,
+    { legal_status: legalStatus },
+  )
+  return data
+}
+
+/** Fetch immutable audit trail for an entity */
+export const getAuditLog = async (
+  entityType: AuditEntityType,
+  entityId: string,
+): Promise<{ entity_type: string; entity_id: string; count: number; entries: AuditLogEntry[] }> => {
+  const { data } = await api.get(`/api/audit/${entityType}/${entityId}`)
+  return data
+}
+
+/** List versioned synthetic scenarios */
+export const getScenarios = async (): Promise<ScenarioItem[]> => {
+  const { data } = await api.get<{ scenarios: ScenarioItem[] }>('/api/scenarios')
+  return data.scenarios ?? []
+}
+
+/** Replay a synthetic scenario */
+export const replayScenario = async (payload: {
+  scenario: string
+  classify_now?: boolean
+  fresh_ids?: boolean
+  speed_multiplier?: number
+}): Promise<ReplayResponse> => {
+  const { data } = await api.post<ReplayResponse>('/api/replay', payload)
   return data
 }
 
 /** Fetch daily sentiment trend for the last N days */
 export const getSentimentTrend = async (
   days: number = 30,
+  contactEmail?: string,
+  category?: string,
 ): Promise<SentimentTrendPoint[]> => {
   const { data } = await api.get<{ trend?: SentimentTrendPoint[] } | SentimentTrendPoint[]>(
     '/api/analytics/sentiment-trend',
-    { params: { days } },
+    {
+      params: {
+        days,
+        contact_email: contactEmail || undefined,
+        category: category || undefined,
+      },
+    },
   )
   if (Array.isArray(data)) return data
   return data?.trend ?? []
+}
+
+/** Fetch comprehensive analytics overview */
+export const getAnalyticsOverview = async (params: {
+  days?: number
+  category?: string
+  queue?: string
+} = {}): Promise<AnalyticsOverview> => {
+  const { data } = await api.get<AnalyticsOverview>('/api/analytics/overview', {
+    params: {
+      days: params.days ?? 30,
+      category: params.category || undefined,
+      queue: params.queue || undefined,
+    },
+  })
+  return data
+}
+
+/** Update contact operational status (supervisor only) */
+export const updateContactStatus = async (
+  email: string,
+  status: 'active' | 'at_risk' | 'churned',
+): Promise<{ email: string; operational_status: string }> => {
+  const { data } = await api.patch<{ email: string; operational_status: string }>(
+    `/api/contacts/${encodeURIComponent(email)}/status`,
+    { status },
+  )
+  return data
 }
 
 /** Fetch category breakdown for the last N days */

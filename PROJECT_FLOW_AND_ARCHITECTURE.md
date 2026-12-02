@@ -39,8 +39,9 @@ flowchart TD
         PGVector --> Retrieve["Retriever (top-k cosine similarity)\n+ Record RAGRetrieval Audit Rows"]
     end
 
-    subgraph AgentLoop["4. Supervised ReAct Agent Loop (Phase 2)"]
+    subgraph AgentLoop["4. Supervised ReAct Agent Loop + Golden Memory (Phase 2 & 3B)"]
         SaveCls --> TriggerAgent["Trigger Agent Run\n(Live or Dry-Run)"]
+        GoldenMem[("Golden Memory\n(golden_examples pgvector)")] -.->|"Top-2 Few-Shot\nCorrections"| ReAct
         TriggerAgent --> ReAct["ReAct Reasoning Loop\n(Max 4 Tool Calls)"]
         
         ReAct <--> Tools["Agent Tools:\n- search_knowledge_base\n- get_thread_history\n- draft_reply (requires citations)\n- escalate_to_human\n- create_internal_ticket\n- flag_for_legal"]
@@ -49,13 +50,19 @@ flowchart TD
         ReAct --> Trace["Persist Redacted JSONB Trace\n(step, rationale, action, observation)"]
     end
 
-    subgraph Governance["5. Human-in-the-Loop Governance"]
+    subgraph Governance["5. Critic Audit, Soft-Lock & Active Learning Flywheel (Phase 3A - 3D)"]
         ReAct --> DraftAction{"Draft Reply Created?"}
         DraftAction -- Yes --> DraftCheck{"Is Thread Critical?"}
         DraftCheck -- Critical --> DenyDraft["HARD INVARIANT:\nCritical Items NEVER Draft or Reply"]
-        DraftCheck -- Non-Critical --> PendingDraft["Draft (pending_approval)\nMust cite Doc & Chunk IDs"]
-        PendingDraft --> OperatorUI["Mission Control Inbox\n(Operator / Supervisor UI)"]
-        OperatorUI --> Approve["POST /api/drafts/{id}/approve\n(Simulated Outbound Send)"]
+        DraftCheck -- Non-Critical --> CriticAudit["Adversarial Critic / Judge\n(Grounding, Hallucination Risk,\nCitations, PII/Tone -> audit_report)"]
+        CriticAudit --> PendingDraft["Draft (pending_approval)\nMust cite Doc & Chunk IDs"]
+        PendingDraft --> OperatorUI["Thread Workspace UI\n(Compliance Audit Card)"]
+        OperatorUI --> SoftLock{"Grounding < 70%\nor High Risk?"}
+        SoftLock -- Yes --> OverrideOrEdit["Requires Operator Edit\nor Explicit Override"]
+        SoftLock -- No --> Approve["POST /api/drafts/{id}/approve\n(Simulated Outbound Send)"]
+        OverrideOrEdit --> Approve
+        OverrideOrEdit --> DiffCapture["Visual Diff Modal +\n1-Click Tag -> Golden Memory"]
+        DiffCapture --> GoldenMem
         
         ReAct --> EscalationTicket["Create Escalation / Ticket / Legal Flag"]
         EscalationTicket --> OperatorUI
@@ -216,7 +223,7 @@ stateDiagram-v2
 
 ## 3. Database Entity Relationship Diagram
 
-The PostgreSQL database encompasses 15 core entities:
+The PostgreSQL database encompasses 16 core entities (plus `golden_examples` added in Alembic migration `002`):
 
 ```mermaid
 erDiagram

@@ -13,6 +13,7 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.agent import Ticket
+from app.models.audit import AuditLog
 
 logger = logging.getLogger(__name__)
 
@@ -97,6 +98,21 @@ def make_create_internal_ticket(
                 db.add(ticket)
                 await db.flush()
                 ticket_id = str(ticket.id)
+                db.add(
+                    AuditLog(
+                        actor_id=None,
+                        actor_email="system@aura.agent",
+                        action="ticket.created",
+                        entity_type="ticket",
+                        entity_id=ticket.id,
+                        change_metadata={
+                            "agent_run_id": str(agent_run_id),
+                            "assignee_queue": assignee_queue,
+                            "title": title[:120],
+                        },
+                    )
+                )
+                await db.flush()
                 logger.info(
                     "create_internal_ticket: persisted Ticket id=%s "
                     "assignee_queue=%s source_message_id=%s",

@@ -16,7 +16,7 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import cast, Date, desc, func, select
+from sqlalchemy import case, cast, Date, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -26,7 +26,8 @@ from app.database import get_db
 from app.models.agent import AgentRun, Draft, Escalation, LegalFlag, Ticket
 from app.models.audit import AuditLog
 from app.models.crm import Account, Contact
-from app.models.email import Thread
+from app.models.email import Message, Thread
+from app.models.golden_memory import GoldenExample
 from app.models.intelligence import Classification
 
 logger = logging.getLogger(__name__)
@@ -267,6 +268,10 @@ async def get_sentiment_trend(
         str | None,
         Query(description="Optional contact email to filter by"),
     ] = None,
+    category: Annotated[
+        str | None,
+        Query(description="Optional classification category to filter by"),
+    ] = None,
 ) -> dict[str, Any]:
     """
     GET /api/analytics/sentiment-trend
@@ -303,16 +308,16 @@ async def get_sentiment_trend(
             select(Contact.id).where(Contact.email == contact_email)
         )
         contact_id: uuid.UUID | None = contact_result.scalar_one_or_none()
-        if contact_id is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail={
-                    "error_code": "contact_not_found",
-                    "message": f"No contact found with email '{contact_email}'.",
-                    "details": {"email": contact_email},
-                },
+        if contact_id is not None:
+            stmt = stmt.where(Classification.contact_id == contact_id)
+        else:
+            # Fallback: match sender_email directly via Message in case sender isn't a seeded Contact
+            stmt = stmt.join(Message, Classification.message_id == Message.id).where(
+                Message.sender_email == contact_email.strip().lower()
             )
-        stmt = stmt.where(Classification.contact_id == contact_id)
+
+    if category is not None:
+        stmt = stmt.where(Classification.category == category)
 
     rows = (await db.execute(stmt)).fetchall()
 
@@ -669,4 +674,252 @@ async def get_audit_log(
             }
             for r in rows
         ],
+    }
+
+
+# ===========================================================================
+# GET /analytics/overview
+# ===========================================================================
+
+
+@router.get(
+    "/analytics/overview",
+    summary="Comprehensive interactive analytics overview",
+    description=(
+        "Returns KPI metrics, urgency distribution, queue breakdown, daily volume, "
+        "agent run outcomes, Critic grounding/risk metrics, Golden Memory failure tags, "
+        "and top senders for the requested time window and optional filters."
+    ),
+    tags=["CRM & Analytics"],
+)
+async def get_analytics_overview(
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[Any, Depends(get_current_user)],
+    days: Annotated[int, Query(ge=1, le=365)] = 30,
+    category: Annotated[str | None, Query()] = None,
+    queue: Annotated[str | None, Query()] = None,
+) -> dict[str, Any]:
+    cutoff = _cutoff_utc(days)
+
+    # Base classification filter
+    cls_filters = [Classification.created_at >= cutoff]
+    if category:
+        cls_filters.append(Classification.category == category)
+
+    cls_base = select(Classification).where(*cls_filters)
+    if queue:
+        cls_base = cls_base.join(Thread, Classification.thread_id == Thread.id).where(
+            Thread.queue == queue
+        )
+
+    # KPI aggregates on classifications
+    kpi_stmt = (
+        select(
+            func.count(Classification.id).label("total"),
+            func.avg(Classification.sentiment_score).label("avg_sentiment"),
+            func.avg(Classification.confidence).label("avg_confidence"),
+            func.sum(
+                case((Classification.urgency.in_(["critical", "high"]), 1), else_=0)
+            ).label("critical_high"),
+            func.sum(
+                case((Classification.human_review_required.is_(True), 1), else_=0)
+            ).label("human_review"),
+        )
+        .where(*cls_filters)
+    )
+    if queue:
+        kpi_stmt = kpi_stmt.join(Thread, Classification.thread_id == Thread.id).where(
+            Thread.queue == queue
+        )
+    kpi_row = (await db.execute(kpi_stmt)).one()
+
+    # Urgency breakdown
+    urg_stmt = select(
+        Classification.urgency,
+        func.count().label("count"),
+    ).where(*cls_filters)
+    if queue:
+        urg_stmt = urg_stmt.join(Thread, Classification.thread_id == Thread.id).where(
+            Thread.queue == queue
+        )
+    urg_rows = (
+        await db.execute(urg_stmt.group_by(Classification.urgency))
+    ).fetchall()
+    urg_map = {r.urgency: r.count for r in urg_rows}
+    urgency_breakdown = [
+        {"urgency": u, "count": int(urg_map.get(u, 0))}
+        for u in ("critical", "high", "medium", "low")
+    ]
+
+    # Daily volume + risk overlay
+    vol_stmt = select(
+        cast(Classification.created_at, Date).label("date"),
+        func.count().label("total"),
+        func.sum(
+            case((Classification.urgency.in_(["critical", "high"]), 1), else_=0)
+        ).label("critical_high"),
+        func.sum(
+            case((Classification.sentiment_score < -0.35, 1), else_=0)
+        ).label("negative"),
+    ).where(*cls_filters)
+    if queue:
+        vol_stmt = vol_stmt.join(Thread, Classification.thread_id == Thread.id).where(
+            Thread.queue == queue
+        )
+    vol_rows = (
+        await db.execute(
+            vol_stmt.group_by(cast(Classification.created_at, Date)).order_by(
+                cast(Classification.created_at, Date)
+            )
+        )
+    ).fetchall()
+    daily_volume = [
+        {
+            "date": str(r.date),
+            "total": int(r.total or 0),
+            "critical_high": int(r.critical_high or 0),
+            "negative": int(r.negative or 0),
+        }
+        for r in vol_rows
+    ]
+
+    # Queue breakdown (threads)
+    q_stmt = select(Thread.queue, func.count().label("count")).where(
+        Thread.created_at >= cutoff
+    )
+    if queue:
+        q_stmt = q_stmt.where(Thread.queue == queue)
+    q_rows = (
+        await db.execute(q_stmt.group_by(Thread.queue).order_by(desc(func.count())))
+    ).fetchall()
+    queue_breakdown = [{"queue": r.queue, "count": int(r.count)} for r in q_rows]
+
+    # Agent run outcomes
+    run_rows = (
+        await db.execute(
+            select(AgentRun.outcome, func.count().label("count"))
+            .where(AgentRun.created_at >= cutoff)
+            .group_by(AgentRun.outcome)
+        )
+    ).fetchall()
+    agent_outcomes = [{"outcome": r.outcome, "count": int(r.count)} for r in run_rows]
+    total_agent_runs = sum(item["count"] for item in agent_outcomes)
+
+    # Drafts & Critic Audit metrics
+    drafts = (
+        await db.execute(select(Draft).where(Draft.created_at >= cutoff))
+    ).scalars().all()
+    total_drafts = len(drafts)
+    approved_drafts = sum(1 for d in drafts if d.status == "approved")
+    draft_approval_rate = (
+        round((approved_drafts / total_drafts) * 100.0, 1) if total_drafts > 0 else 0.0
+    )
+
+    scores: list[float] = []
+    risk_counts: dict[str, int] = {"Low": 0, "Medium": 0, "High": 0}
+    for d in drafts:
+        rep = d.audit_report or {}
+        if isinstance(rep.get("grounding_score"), (int, float)):
+            scores.append(float(rep["grounding_score"]))
+        risk = str(rep.get("hallucination_risk", "")).capitalize()
+        if risk in risk_counts:
+            risk_counts[risk] += 1
+    avg_grounding_score = round(sum(scores) / len(scores), 1) if scores else None
+    critic_risk_breakdown = [
+        {"risk": k, "count": risk_counts[k]} for k in ("Low", "Medium", "High")
+    ]
+
+    # Open operational queues
+    open_escalations = (
+        await db.execute(
+            select(func.count()).select_from(Escalation).where(Escalation.status != "resolved")
+        )
+    ).scalar_one()
+    open_legal_flags = (
+        await db.execute(
+            select(func.count()).select_from(LegalFlag).where(LegalFlag.legal_status != "resolved")
+        )
+    ).scalar_one()
+    open_tickets = (
+        await db.execute(
+            select(func.count()).select_from(Ticket).where(Ticket.status != "resolved")
+        )
+    ).scalar_one()
+
+    # Golden Memory metrics
+    active_golden_examples = (
+        await db.execute(
+            select(func.count()).select_from(GoldenExample).where(GoldenExample.is_active.is_(True))
+        )
+    ).scalar_one()
+    gm_rows = (
+        await db.execute(
+            select(GoldenExample.correction_tag, func.count().label("count"))
+            .group_by(GoldenExample.correction_tag)
+            .order_by(desc(func.count()))
+        )
+    ).fetchall()
+    golden_memory_tags = [{"tag": r.correction_tag, "count": int(r.count)} for r in gm_rows]
+
+    # Top senders in window
+    sender_stmt = (
+        select(
+            Message.sender_email,
+            func.count(Classification.id).label("count"),
+            func.avg(Classification.sentiment_score).label("avg_sentiment"),
+        )
+        .join(Message, Classification.message_id == Message.id)
+        .where(*cls_filters)
+    )
+    if queue:
+        sender_stmt = sender_stmt.join(Thread, Classification.thread_id == Thread.id).where(
+            Thread.queue == queue
+        )
+    sender_rows = (
+        await db.execute(
+            sender_stmt.group_by(Message.sender_email)
+            .order_by(desc(func.count(Classification.id)))
+            .limit(8)
+        )
+    ).fetchall()
+    top_senders = [
+        {
+            "sender_email": r.sender_email,
+            "count": int(r.count),
+            "avg_sentiment": round(float(r.avg_sentiment), 3)
+            if r.avg_sentiment is not None
+            else 0.0,
+        }
+        for r in sender_rows
+    ]
+
+    return {
+        "days": days,
+        "filters": {"category": category, "queue": queue},
+        "kpis": {
+            "total_classifications": int(kpi_row.total or 0),
+            "avg_sentiment": round(float(kpi_row.avg_sentiment), 3)
+            if kpi_row.avg_sentiment is not None
+            else None,
+            "avg_confidence": round(float(kpi_row.avg_confidence), 3)
+            if kpi_row.avg_confidence is not None
+            else None,
+            "critical_high_count": int(kpi_row.critical_high or 0),
+            "human_review_count": int(kpi_row.human_review or 0),
+            "total_agent_runs": int(total_agent_runs),
+            "avg_grounding_score": avg_grounding_score,
+            "draft_approval_rate": draft_approval_rate,
+            "total_drafts": total_drafts,
+            "open_escalations": int(open_escalations or 0),
+            "open_legal_flags": int(open_legal_flags or 0),
+            "open_tickets": int(open_tickets or 0),
+            "active_golden_examples": int(active_golden_examples or 0),
+        },
+        "urgency_breakdown": urgency_breakdown,
+        "queue_breakdown": queue_breakdown,
+        "daily_volume": daily_volume,
+        "agent_outcomes": agent_outcomes,
+        "critic_risk_breakdown": critic_risk_breakdown,
+        "golden_memory_tags": golden_memory_tags,
+        "top_senders": top_senders,
     }

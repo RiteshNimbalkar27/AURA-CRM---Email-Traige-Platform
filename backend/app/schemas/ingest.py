@@ -19,6 +19,7 @@ class IngestRequest(BaseModel):
     received_at: datetime
     external_thread_id: Optional[str] = None    # upstream thread/conversation ID
     reply_to_external_id: Optional[str] = None  # Message-ID of the parent message
+    classify_now: bool = False                  # if True, run classification inline before returning
 
 
 class IngestResponse(BaseModel):
@@ -27,7 +28,8 @@ class IngestResponse(BaseModel):
     thread_id: uuid.UUID
     job_id: str       # ARQ job ID string
     duplicate: bool   # True if this external_message_id already existed
-    status: str       # "queued" | "duplicate"
+    status: str       # "queued" | "duplicate" | "completed" | "failed"
+    classification: Optional[dict] = None
 
 
 class JobStatusResponse(BaseModel):

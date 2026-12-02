@@ -369,11 +369,16 @@ async def get_message(
             "draft_id": str(d.id),
             "tone": d.tone,
             "status": d.status,
+            "body": d.body or "",
             "body_preview": (d.body or "")[:300],
+            "citations": d.citations or [],
             "citations_count": len(d.citations) if d.citations else 0,
+            "audit_report": d.audit_report,
+            "approved_by": str(d.approved_by) if d.approved_by else None,
+            "approved_at": d.approved_at.isoformat() if d.approved_at else None,
             "created_at": d.created_at.isoformat(),
         }
-        for d in message.drafts
+        for d in sorted(message.drafts, key=lambda d: d.created_at)
     ]
 
     tickets_out = [

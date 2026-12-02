@@ -60,13 +60,14 @@ pip install -r requirements.txt
 
 Copy the example env and fill in secrets:
 ```powershell
-copy ..\env.example ..\.env
+copy ..\.env.example ..\.env
 ```
+*(Linux/macOS: `cp ../.env.example ../.env`)*
 
-Open `.env` and set:
+Open `.env` in the repository root and set:
 - `OPENROUTER_API_KEY` — get from https://openrouter.ai/keys (free tier available)
 - `SECRET_KEY` — generate with: `python -c "import secrets; print(secrets.token_hex(32))"`
-- Leave all other values as default for local dev
+- Leave all other values as default for local dev (`DATABASE_URL` uses `postgresql+asyncpg://...`)
 
 ### Step 6 — Run database migrations
 

@@ -22,7 +22,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.config import get_settings
-from app.models.knowledge import KBDocument, KBChunk
+from app.models.knowledge import KBDocument, KBChunk, RAGRetrieval
 
 settings = get_settings()
 
@@ -135,12 +135,13 @@ async def seed_document(
         await session.flush()  # get ID
         print(f"    CREATE: Document record created (id={doc.id})")
 
-    # Delete existing chunks for this document (re-embed on update)
-    existing_chunks = await session.execute(
-        select(KBChunk).where(KBChunk.document_id == doc.id)
+    # Load existing chunks for this document
+    existing_result = await session.execute(
+        select(KBChunk)
+        .where(KBChunk.document_id == doc.id)
+        .order_by(KBChunk.chunk_index)
     )
-    for chunk in existing_chunks.scalars():
-        await session.delete(chunk)
+    existing_chunks = list(existing_result.scalars().all())
 
     # Chunk the content
     chunks = chunk_text(content, tokenizer)
@@ -151,8 +152,30 @@ async def seed_document(
     embeddings = model.encode(chunk_texts, show_progress_bar=False, normalize_embeddings=True)
     print(f"    Embedding: {len(embeddings)} vectors (dim={embeddings.shape[1]})")
 
+    if len(existing_chunks) == len(chunks) and existing_chunks:
+        # Idempotent in-place update — preserves chunk UUIDs referenced by rag_retrievals
+        for chunk_obj, chunk_data, embedding in zip(existing_chunks, chunks, embeddings):
+            chunk_obj.token_start = chunk_data["token_start"]
+            chunk_obj.token_end = chunk_data["token_end"]
+            chunk_obj.content = chunk_data["content"]
+            chunk_obj.embedding = embedding.tolist()
+        await session.flush()
+        print(f"    Done: {len(chunks)} chunks updated in-place")
+        return
+
+    if existing_chunks:
+        chunk_ids = [c.id for c in existing_chunks]
+        ref_res = await session.execute(
+            select(RAGRetrieval.id).where(RAGRetrieval.chunk_id.in_(chunk_ids)).limit(1)
+        )
+        if ref_res.scalar_one_or_none() is not None:
+            print(f"    SKIP: {len(existing_chunks)} chunks preserved (referenced by rag_retrievals)")
+            return
+        for chunk in existing_chunks:
+            await session.delete(chunk)
+
     # Insert chunks
-    for i, (chunk_data, embedding) in enumerate(zip(chunks, embeddings)):
+    for chunk_data, embedding in zip(chunks, embeddings):
         chunk = KBChunk(
             document_id=doc.id,
             chunk_index=chunk_data["chunk_index"],

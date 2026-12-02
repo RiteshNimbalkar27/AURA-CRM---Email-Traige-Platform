@@ -6,22 +6,27 @@ POST /api/replay     — Replay synthetic scenarios (Phase 2 stub)
 
 Error envelope: {"error_code": str, "message": str, "details": any}
 """
+import json
 import logging
+from pathlib import Path
 import re
 import uuid
-from datetime import timezone
+from datetime import datetime, timedelta, timezone
 from typing import Annotated, Any
 
 from bs4 import BeautifulSoup
 from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
 from app.core.security import get_current_user
 from app.database import get_db
+from app.models.crm import Contact
 from app.models.email import Message, Thread
 from app.schemas.ingest import IngestRequest, IngestResponse, JobStatusResponse
+from app.worker.tasks import run_classification_pipeline
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -236,13 +241,23 @@ async def ingest_message(
         received_at = received_at.replace(tzinfo=timezone.utc)
 
     # ------------------------------------------------------------------
-    # 4. Create Message record
+    # 4. Link existing Contact (if seeded/known) & create Message record
     # ------------------------------------------------------------------
+    sender_lower = payload.sender_email.strip().lower()
+    contact_res = await db.execute(select(Contact).where(Contact.email == sender_lower))
+    contact = contact_res.scalar_one_or_none()
+    if contact is not None:
+        if thread.contact_id is None:
+            thread.contact_id = contact.id
+        if thread.account_id is None and contact.account_id is not None:
+            thread.account_id = contact.account_id
+
     new_message = Message(
         id=uuid.uuid4(),
         external_message_id=payload.external_message_id,
         thread_id=thread.id,
-        sender_email=payload.sender_email.strip().lower(),
+        contact_id=contact.id if contact else None,
+        sender_email=sender_lower,
         subject=payload.subject,
         body_sanitized=body_sanitized,
         received_at=received_at,
@@ -257,9 +272,41 @@ async def ingest_message(
     await db.flush()  # generate IDs before enqueueing
 
     # ------------------------------------------------------------------
-    # 5. Enqueue ARQ background classification job
+    # 5. Classify inline (when classify_now=True) OR enqueue ARQ job
     # ------------------------------------------------------------------
     arq_job_id: str = f"classify:{new_message.id}"
+    new_message.job_id = new_message.id
+
+    if payload.classify_now:
+        try:
+            cls_summary = await run_classification_pipeline(
+                db=db,
+                message=new_message,
+                subject=payload.subject,
+                body=body_sanitized,
+            )
+            final_status = "completed" if cls_summary.get("ok") else "failed"
+            return IngestResponse(
+                message_id=new_message.id,
+                thread_id=thread.id,
+                job_id=arq_job_id,
+                duplicate=False,
+                status=final_status,
+                classification=cls_summary,
+            )
+        except Exception as exc:
+            logger.error("Inline classification failed for %s: %s", new_message.id, exc)
+            new_message.job_status = "failed"
+            db.add(new_message)
+            return IngestResponse(
+                message_id=new_message.id,
+                thread_id=thread.id,
+                job_id=arq_job_id,
+                duplicate=False,
+                status="failed",
+                classification={"ok": False, "error": str(exc)},
+            )
+
     pool = await _get_arq_pool()
 
     if pool:
@@ -287,10 +334,6 @@ async def ingest_message(
             new_message.id,
         )
 
-    # Store job_id reference on the message record
-    # job_id column is UUID type in model; we store the message UUID as the tracking key
-    # (ARQ job ID is a string; we use message.id as correlation key)
-    new_message.job_id = new_message.id  # use message UUID as job correlation key
     new_message.job_status = "queued"
     db.add(new_message)
 
@@ -390,27 +433,130 @@ async def get_job_status(
 
 
 # ---------------------------------------------------------------------------
-# POST /api/replay  (Phase 2 stub)
+# GET /api/scenarios & POST /api/replay
 # ---------------------------------------------------------------------------
 
-@router.post("/replay")
-async def replay_scenario(
-    payload: dict,
-    current_user: Annotated[Any, Depends(get_current_user)],
-) -> dict:
-    """
-    Replay a versioned synthetic scenario at configurable speed.
-    Phase 2 stub — not yet implemented.
+_FIXTURES_DIR = Path(__file__).resolve().parent.parent.parent / "fixtures"
 
-    Expected body: {"scenario": str, "speed_multiplier": float = 1.0}
-    """
-    scenario = payload.get("scenario", "")
-    speed = payload.get("speed_multiplier", 1.0)
-    logger.info(
-        "Replay stub called: scenario=%s speed_multiplier=%s user=%s",
-        scenario, speed, getattr(current_user, "email", "unknown"),
-    )
+
+class ReplayRequest(BaseModel):
+    scenario: str = Field(..., min_length=1, description="Scenario ID or filename (e.g. 'scenario_01_dsar').")
+    classify_now: bool = Field(default=True, description="Run classification inline immediately.")
+    fresh_ids: bool = Field(default=True, description="Generate fresh message/thread IDs so replays don't hit dedup.")
+    speed_multiplier: float = Field(default=1.0, gt=0.0, le=100.0)
+
+
+def _load_all_scenarios() -> list[dict[str, Any]]:
+    scenarios: list[dict[str, Any]] = []
+    if not _FIXTURES_DIR.exists():
+        return scenarios
+    for path in sorted(_FIXTURES_DIR.glob("scenario_*.json")):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            scenarios.append({
+                "scenario_id": data.get("scenario_id", path.stem),
+                "filename": path.name,
+                "version": data.get("version", "1.0.0"),
+                "description": data.get("description", ""),
+                "message_count": len(data.get("messages", [])),
+                "expected_outcomes": data.get("expected_outcomes", {}),
+                "_raw": data,
+            })
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Failed to parse scenario fixture %s: %s", path.name, exc)
+    return scenarios
+
+
+@router.get(
+    "/scenarios",
+    summary="List versioned synthetic scenarios",
+    description="Returns all synthetic test scenarios available in backend/fixtures/ for replay.",
+)
+async def list_scenarios(
+    current_user: Annotated[Any, Depends(get_current_user)],
+) -> dict[str, Any]:
+    items = _load_all_scenarios()
     return {
-        "status": "not_implemented",
-        "message": "Replay endpoint stub - Phase 2",
+        "scenarios": [
+            {k: v for k, v in item.items() if k != "_raw"}
+            for item in items
+        ]
+    }
+
+
+@router.post(
+    "/replay",
+    summary="Replay a synthetic triage scenario",
+    description="Ingests all messages from a versioned synthetic scenario into AURA.",
+)
+async def replay_scenario(
+    payload: ReplayRequest,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[Any, Depends(get_current_user)],
+) -> dict[str, Any]:
+    scenarios = _load_all_scenarios()
+    match = next(
+        (
+            s for s in scenarios
+            if s["scenario_id"] == payload.scenario or s["filename"] == payload.scenario
+        ),
+        None,
+    )
+    if match is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={
+                "error_code": "scenario_not_found",
+                "message": f"Scenario '{payload.scenario}' not found.",
+                "details": {"available": [s["scenario_id"] for s in scenarios]},
+            },
+        )
+
+    raw_data = match["_raw"]
+    raw_messages = raw_data.get("messages", [])
+    run_tag = uuid.uuid4().hex[:6]
+    base_now = datetime.now(timezone.utc)
+
+    results: list[dict[str, Any]] = []
+    for idx, m in enumerate(raw_messages):
+        ext_msg_id = m["external_message_id"]
+        ext_thread_id = m.get("external_thread_id")
+        reply_to_id = m.get("reply_to_external_id")
+        received_at = datetime.fromisoformat(m["received_at"].replace("Z", "+00:00"))
+
+        if payload.fresh_ids:
+            ext_msg_id = f"{ext_msg_id}_replay_{run_tag}"
+            if ext_thread_id:
+                ext_thread_id = f"{ext_thread_id}_replay_{run_tag}"
+            if reply_to_id:
+                reply_to_id = f"{reply_to_id}_replay_{run_tag}"
+            received_at = base_now + timedelta(seconds=idx)
+
+        ingest_req = IngestRequest(
+            external_message_id=ext_msg_id,
+            sender_email=m["sender_email"],
+            sender_name=m.get("sender_name"),
+            subject=m["subject"],
+            body=m["body"],
+            received_at=received_at,
+            external_thread_id=ext_thread_id,
+            reply_to_external_id=reply_to_id,
+            classify_now=payload.classify_now,
+        )
+        res = await ingest_message(payload=ingest_req, db=db, current_user=current_user)
+        results.append({
+            "message_id": str(res.message_id),
+            "thread_id": str(res.thread_id),
+            "subject": m["subject"],
+            "status": res.status,
+            "duplicate": res.duplicate,
+            "classification": res.classification,
+        })
+
+    return {
+        "status": "completed" if payload.classify_now else "queued",
+        "scenario_id": match["scenario_id"],
+        "ingested_count": len(results),
+        "thread_id": results[-1]["thread_id"] if results else None,
+        "results": results,
     }

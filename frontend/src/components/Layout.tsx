@@ -52,7 +52,9 @@ export default function Layout({ children }: LayoutProps) {
             Workspace
           </p>
           <NavItem to="/inbox" label="Inbox" />
+          <NavItem to="/queues" label="Queues" />
           <NavItem to="/analytics" label="Analytics" />
+          <NavItem to="/golden-memory" label="Golden Memory" />
         </nav>
 
         {/* Session */}

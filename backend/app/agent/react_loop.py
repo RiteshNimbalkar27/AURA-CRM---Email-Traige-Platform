@@ -36,7 +36,9 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.agent.memory import retrieve_golden_examples
 from app.models.agent import AgentRun, Draft, Escalation, LegalFlag, Ticket
+from app.models.audit import AuditLog
 from app.models.email import Message, Thread  # noqa: F401 — referenced by relationships
 from app.services.llm_adapter import LLMError, get_llm_adapter
 from app.rag.retriever import retrieve_and_record  # noqa: F401 — used indirectly via tools
@@ -139,6 +141,7 @@ def get_tool_registry(
     message_id: uuid.UUID,
     dry_run: bool = False,
     urgency: str | None = None,
+    category: str | None = None,
 ) -> dict[str, Any]:
     """
     Build and return the tool registry for a single agent run.
@@ -161,6 +164,7 @@ def get_tool_registry(
             message_id=message_id,
             dry_run=dry_run,
             urgency=urgency,
+            category=category,
         )
 
         async def _search_knowledge_base(args: dict) -> dict:
@@ -254,24 +258,14 @@ def _build_react_messages(
     sender_email: str,
     message_id: uuid.UUID,
     trace: list[dict],
+    golden_examples: list[dict] | None = None,
 ) -> list[dict]:
     """
     Construct the OpenRouter chat messages list for one ReAct iteration.
 
     The system prompt describes all tools.  The user message contains the
-    email payload plus the running trace so the LLM has full context.
-
-    Args:
-        urgency:      Urgency level from upstream classification.
-        category:     Category from upstream classification.
-        subject:      Email subject line.
-        body:         Sanitized email body (will be truncated to 3 000 chars).
-        sender_email: Sender's email address.
-        message_id:   UUID of the email message row.
-        trace:        Current trace list (may be empty on first iteration).
-
-    Returns:
-        List of ``{"role": ..., "content": ...}`` dicts for the LLM.
+    email payload, optional Golden Memory references, plus the running trace
+    so the LLM has full context.
     """
     system_content = _REACT_SYSTEM_PROMPT.format(max_tool_calls=MAX_TOOL_CALLS)
 
@@ -279,6 +273,21 @@ def _build_react_messages(
     body_preview = body[:3000]
     if len(body) > 3000:
         body_preview += "\n...[body truncated]..."
+
+    golden_section = ""
+    if golden_examples:
+        entries = []
+        for idx, ex in enumerate(golden_examples, start=1):
+            entries.append(
+                f"#{idx} [{ex.get('correction_tag', 'Fix')} | sim={ex.get('similarity', 0)}]\n"
+                f"  Subject: {ex.get('subject') or 'N/A'}\n"
+                f"  Operator Correction:\n{str(ex.get('edited_draft', ''))[:400]}"
+            )
+        golden_section = (
+            "GOLDEN MEMORY (OPERATOR-VERIFIED REFERENCES):\n"
+            + "\n".join(entries)
+            + "\n\n"
+        )
 
     # Serialise trace for the LLM
     trace_str = json.dumps(trace, indent=2) if trace else "[]"
@@ -292,6 +301,7 @@ def _build_react_messages(
         f"category   : {category}\n"
         f"subject    : {subject}\n"
         f"body       :\n{body_preview}\n\n"
+        f"{golden_section}"
         f"CURRENT TRACE (steps taken so far):\n{trace_str}\n\n"
         f"What is your next action? Respond with strict JSON only."
     )
@@ -512,7 +522,7 @@ async def run_agent(
     logger.debug("AgentRun created: id=%s", agent_run.id)
 
     # ------------------------------------------------------------------
-    # 2. Build tool registry
+    # 2. Build tool registry & retrieve Golden Memory few-shots
     # ------------------------------------------------------------------
     registry = get_tool_registry(
         db=db,
@@ -520,7 +530,21 @@ async def run_agent(
         message_id=message_id,
         dry_run=(mode == "dry_run"),
         urgency=urgency,
+        category=category,
     )
+
+    golden_examples = await retrieve_golden_examples(
+        query=f"{subject} {body[:400]}",
+        db=db,
+        category=category,
+        max_results=2,
+    )
+    if golden_examples:
+        logger.info(
+            "Injecting %d Golden Memory example(s) into ReAct loop for message_id=%s",
+            len(golden_examples),
+            message_id,
+        )
 
     # ------------------------------------------------------------------
     # 3. Safety pre-check: critical urgency → force escalate
@@ -552,6 +576,7 @@ async def run_agent(
                 sender_email=sender_email,
                 message_id=message_id,
                 trace=trace,
+                golden_examples=golden_examples,
             )
 
             # Ask the LLM for the next decision
@@ -676,6 +701,22 @@ async def run_agent(
     agent_run.trace = trace
     agent_run.outcome = outcome
     db.add(agent_run)
+    db.add(
+        AuditLog(
+            actor_id=None,
+            actor_email="system@aura.agent",
+            action=f"agent_run.{outcome}",
+            entity_type="agent_run",
+            entity_id=agent_run.id,
+            change_metadata={
+                "message_id": str(message_id),
+                "mode": mode,
+                "tool_calls_count": agent_run.tool_calls_count,
+                "urgency": urgency,
+                "category": category,
+            },
+        )
+    )
     await db.commit()
 
     logger.info(

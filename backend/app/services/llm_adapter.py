@@ -296,9 +296,11 @@ BODY:
         message_context: dict,
         policy_chunks: list[dict],
         tone: str = "empathetic",
+        golden_examples: list[dict] | None = None,
     ) -> str:
         """
-        Generate a draft reply grounded in retrieved policy chunks.
+        Generate a draft reply grounded in retrieved policy chunks and optional
+        operator-verified Golden Memory few-shot corrections.
         Citations are REQUIRED — included in the prompt.
         """
         self._check_synthetic_guard(message_context.get("body", ""))
@@ -314,6 +316,21 @@ BODY:
             for c in policy_chunks
         ])
 
+        golden_context = ""
+        if golden_examples:
+            formatted = []
+            for idx, ex in enumerate(golden_examples, start=1):
+                formatted.append(
+                    f"[GOLDEN EXAMPLE #{idx} | Tag: {ex.get('correction_tag', 'Fix')} | "
+                    f"Category: {ex.get('category', 'general')}]\n"
+                    f"Avoid (previous draft): {str(ex.get('original_draft', ''))[:400]}\n"
+                    f"Prefer (operator-verified): {str(ex.get('edited_draft', ''))[:600]}"
+                )
+            golden_context = (
+                "\n\nOPERATOR-VERIFIED REFERENCE CORRECTIONS (FEW-SHOT GOLDEN MEMORY):\n"
+                + "\n\n".join(formatted)
+            )
+
         user_message = f"""Draft a {tone} customer support reply on behalf of Nexus Software Inc.
 
 CUSTOMER EMAIL:
@@ -322,16 +339,17 @@ Subject: {message_context.get('subject', '')}
 Body: {message_context.get('body', '')[:3000]}
 
 RELEVANT POLICY KNOWLEDGE BASE:
-{policy_context}
+{policy_context}{golden_context}
 
 INSTRUCTIONS:
 1. Write a professional, {tone} reply addressing the customer's concern
 2. Ground your response ONLY in the policy chunks provided above
 3. You MUST include citations: [Source: Document Title, Chunk: chunk_id]
-4. Keep the reply concise (150-300 words)
-5. Do NOT invent policies
-6. This is a DRAFT — it requires Operator approval before sending
-7. Sign as: Nexus Software Support Team"""
+4. Follow any style or policy lessons shown in the Golden Memory reference corrections (if provided) without copying unrelated facts
+5. Keep the reply concise (150-300 words)
+6. Do NOT invent policies
+7. This is a DRAFT — it requires Operator approval before sending
+8. Sign as: Nexus Software Support Team"""
 
         messages = [
             {"role": "system", "content": DRAFT_SYSTEM_PROMPT},

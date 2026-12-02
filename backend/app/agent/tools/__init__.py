@@ -53,6 +53,7 @@ def get_tool_registry(
     message_id: uuid.UUID,
     dry_run: bool = False,
     urgency: str | None = None,
+    category: str | None = None,
 ) -> dict[str, Callable]:
     """
     Build and return the complete agent tool registry for a single invocation.
@@ -115,6 +116,7 @@ def get_tool_registry(
             message_id=message_id,
             dry_run=dry_run,
             urgency=urgency,  # safety closure: critical urgency disables the tool
+            category=category,
         ),
         "escalate_to_human": make_escalate_to_human(
             db=db,

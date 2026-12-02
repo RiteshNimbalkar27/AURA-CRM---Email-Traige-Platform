@@ -85,6 +85,9 @@ app.include_router(agent_router, prefix="/api", tags=["Agent"])
 from app.api.crm_api import router as crm_router  # noqa: E402
 app.include_router(crm_router, prefix="/api", tags=["CRM & Analytics"])
 
+from app.api.golden_memory_api import router as golden_memory_router  # noqa: E402
+app.include_router(golden_memory_router, prefix="/api", tags=["Golden Memory"])
+
 
 @app.get("/health", tags=["System"])
 async def health_check():

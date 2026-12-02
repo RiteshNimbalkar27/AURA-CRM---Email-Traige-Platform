@@ -7,8 +7,20 @@ import {
   triggerAgentRun,
   approveDraft,
   patchDraft,
+  captureDraftDiff,
 } from '../api/client'
-import type { Message, AgentRun, Draft, Classification } from '../api/client'
+import type {
+  Message,
+  AgentRun,
+  Draft,
+  Classification,
+  AuditReport,
+  CorrectionTag,
+  AuditEntityType,
+} from '../api/client'
+import AuditCard from '../components/AuditCard'
+import DraftDiffModal from '../components/DraftDiffModal'
+import AuditLogModal from '../components/AuditLogModal'
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 function formatDate(dateStr?: string) {
@@ -156,29 +168,48 @@ function AgentRunPanel({ run }: { run: AgentRun }) {
 // ─── Draft panel ──────────────────────────────────────────────────────────────
 function DraftPanel({
   draft,
+  auditReport,
   onApprove,
   onEdit,
   approving,
   editing,
+  approveError,
+  goldenSaved,
 }: {
   draft: Draft
-  onApprove: (id: string | number) => void
-  onEdit: (id: string | number, content: string) => void
+  auditReport?: AuditReport | null
+  onApprove: (
+    id: string | number,
+    options?: { override_audit?: boolean; override_reason?: string },
+  ) => void
+  onEdit: (id: string | number, originalBody: string, newContent: string) => void
   approving: boolean
   editing: boolean
+  approveError?: string | null
+  goldenSaved?: boolean
 }) {
   const [editMode, setEditMode] = useState(false)
   const initialBody = draft.body ?? draft.content ?? draft.body_preview ?? ''
   const [editContent, setEditContent] = useState(initialBody)
+  const [overrideChecked, setOverrideChecked] = useState(false)
+  const [overrideReason, setOverrideReason] = useState('')
   const draftId = draft.draft_id ?? draft.id!
 
+  const isSoftLocked = Boolean(
+    auditReport &&
+      (auditReport.requires_override ||
+        auditReport.grounding_score < 70 ||
+        auditReport.hallucination_risk === 'High'),
+  )
+  const approveDisabled = approving || (isSoftLocked && !overrideChecked)
+
   const handleSave = () => {
-    onEdit(draftId, editContent)
+    onEdit(draftId, initialBody, editContent)
     setEditMode(false)
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
         <span className="text-xs text-gray-400">
           Draft reply {draft.tone ? `(${draft.tone})` : ''}
@@ -191,6 +222,8 @@ function DraftPanel({
           {draft.status === 'approved' ? 'Approved' : 'Pending approval'}
         </span>
       </div>
+
+      {auditReport && <AuditCard audit={auditReport} />}
 
       {editMode ? (
         <textarea
@@ -205,6 +238,45 @@ function DraftPanel({
         </div>
       )}
 
+      {goldenSaved && (
+        <p className="text-xs text-green-700 border-l-2 border-green-600 pl-2">
+          Correction captured to Golden Memory.
+        </p>
+      )}
+
+      {draft.status !== 'approved' && !editMode && isSoftLocked && (
+        <div className="border border-red-200 bg-red-50 p-2.5 space-y-2">
+          <p className="text-xs font-medium text-red-800">
+            Approval soft-lock active (Grounding &lt; 70% or High Hallucination Risk).
+          </p>
+          <p className="text-[11px] text-red-700">
+            Edit this draft to resolve the audit findings, or confirm an explicit operator override below.
+          </p>
+          <label className="flex items-start gap-2 text-xs text-gray-800 cursor-pointer pt-0.5">
+            <input
+              type="checkbox"
+              checked={overrideChecked}
+              onChange={(e) => setOverrideChecked(e.target.checked)}
+              className="mt-0.5"
+            />
+            <span>Override compliance soft-lock and approve</span>
+          </label>
+          {overrideChecked && (
+            <input
+              type="text"
+              placeholder="Optional override rationale..."
+              value={overrideReason}
+              onChange={(e) => setOverrideReason(e.target.value)}
+              className="w-full text-xs border border-gray-300 bg-white px-2 py-1 focus:outline-none focus:border-gray-500"
+            />
+          )}
+        </div>
+      )}
+
+      {approveError && (
+        <p className="text-xs text-red-600">{approveError}</p>
+      )}
+
       {draft.status !== 'approved' && (
         <div className="flex gap-2 pt-1">
           {editMode ? (
@@ -215,7 +287,7 @@ function DraftPanel({
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-900 hover:bg-gray-800 text-white text-xs font-medium disabled:opacity-50"
               >
                 {editing && <SmallSpinner />}
-                Save
+                Save &amp; Review Diff
               </button>
               <button
                 onClick={() => setEditMode(false)}
@@ -227,12 +299,24 @@ function DraftPanel({
           ) : (
             <>
               <button
-                onClick={() => onApprove(draftId)}
-                disabled={approving}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-900 hover:bg-gray-800 text-white text-xs font-medium disabled:opacity-50"
+                onClick={() =>
+                  onApprove(
+                    draftId,
+                    isSoftLocked
+                      ? {
+                          override_audit: overrideChecked,
+                          override_reason: overrideReason || undefined,
+                        }
+                      : undefined,
+                  )
+                }
+                disabled={approveDisabled}
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-900 hover:bg-gray-800 text-white text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {approving && <SmallSpinner />}
-                Approve &amp; send
+                {isSoftLocked && overrideChecked
+                  ? 'Approve & send (Override)'
+                  : 'Approve & send'}
               </button>
               <button
                 onClick={() => {
@@ -251,12 +335,23 @@ function DraftPanel({
   )
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  action,
+  children,
+}: {
+  title: string
+  action?: React.ReactNode
+  children: React.ReactNode
+}) {
   return (
     <div className="border-b border-gray-100 px-4 py-4 last:border-0">
-      <h3 className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-3">
-        {title}
-      </h3>
+      <div className="flex items-center justify-between mb-3">
+        <h3 className="text-xs font-medium text-gray-400 uppercase tracking-wider">
+          {title}
+        </h3>
+        {action}
+      </div>
       {children}
     </div>
   )
@@ -268,11 +363,31 @@ export default function ThreadWorkspace() {
   const queryClient = useQueryClient()
   const [selectedMessageId, setSelectedMessageId] = useState<string | null>(null)
   const [agentRunResult, setAgentRunResult] = useState<AgentRun | null>(null)
+  const [diffPrompt, setDiffPrompt] = useState<{
+    draftId: string
+    originalDraft: string
+    editedDraft: string
+  } | null>(null)
+  const [goldenSaved, setGoldenSaved] = useState(false)
+  const [auditTarget, setAuditTarget] = useState<{
+    type: AuditEntityType
+    id: string
+    label: string
+  } | null>(null)
+  const [hasActiveJobs, setHasActiveJobs] = useState(false)
 
   const { data: thread, isLoading, isError } = useQuery({
     queryKey: ['thread', threadId],
-    queryFn: () => getThread(threadId!),
+    queryFn: async () => {
+      const res = await getThread(threadId!)
+      const active = (res.messages ?? []).some((m) =>
+        ['pending', 'queued', 'processing'].includes(m.job_status ?? ''),
+      )
+      setHasActiveJobs(active)
+      return res
+    },
     enabled: !!threadId,
+    refetchInterval: hasActiveJobs ? 2000 : false,
   })
 
   // When a message is selected, fetch its full detail (all drafts, tickets, runs)
@@ -280,6 +395,7 @@ export default function ThreadWorkspace() {
     queryKey: ['message-detail', selectedMessageId],
     queryFn: () => getMessage(selectedMessageId!),
     enabled: !!selectedMessageId,
+    refetchInterval: hasActiveJobs ? 2000 : false,
   })
 
   const agentRunMutation = useMutation({
@@ -293,7 +409,13 @@ export default function ThreadWorkspace() {
   })
 
   const approveMutation = useMutation({
-    mutationFn: (draftId: string | number) => approveDraft(draftId),
+    mutationFn: ({
+      draftId,
+      options,
+    }: {
+      draftId: string | number
+      options?: { override_audit?: boolean; override_reason?: string }
+    }) => approveDraft(draftId, options),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['thread', threadId] })
       queryClient.invalidateQueries({ queryKey: ['message-detail', selectedMessageId] })
@@ -301,11 +423,41 @@ export default function ThreadWorkspace() {
   })
 
   const editMutation = useMutation({
-    mutationFn: ({ draftId, content }: { draftId: string | number; content: string }) =>
-      patchDraft(draftId, { content }),
-    onSuccess: () => {
+    mutationFn: ({
+      draftId,
+      content,
+    }: {
+      draftId: string | number
+      originalBody: string
+      content: string
+    }) => patchDraft(draftId, { content }),
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['thread', threadId] })
       queryClient.invalidateQueries({ queryKey: ['message-detail', selectedMessageId] })
+      if (variables.originalBody.trim() !== variables.content.trim()) {
+        setGoldenSaved(false)
+        setDiffPrompt({
+          draftId: String(variables.draftId),
+          originalDraft: variables.originalBody,
+          editedDraft: variables.content,
+        })
+      }
+    },
+  })
+
+  const captureMutation = useMutation({
+    mutationFn: (tag: CorrectionTag) =>
+      captureDraftDiff({
+        draft_id: diffPrompt!.draftId,
+        original_draft: diffPrompt!.originalDraft,
+        edited_draft: diffPrompt!.editedDraft,
+        correction_tag: tag,
+        category: messageClassification?.category,
+      }),
+    onSuccess: () => {
+      setDiffPrompt(null)
+      setGoldenSaved(true)
+      queryClient.invalidateQueries({ queryKey: ['golden-examples'] })
     },
   })
 
@@ -366,6 +518,27 @@ export default function ThreadWorkspace() {
         </p>
       )}
 
+      {hasActiveJobs && (
+        <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 flex items-center justify-between text-xs text-amber-800">
+          <div className="flex items-center gap-2">
+            <SmallSpinner />
+            <span>
+              Classification job in progress — auto-refreshing thread every 2s...
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              queryClient.invalidateQueries({ queryKey: ['thread', threadId] })
+              queryClient.invalidateQueries({ queryKey: ['message-detail', selectedMessageId] })
+            }}
+            className="underline font-medium"
+          >
+            Refresh now
+          </button>
+        </div>
+      )}
+
       {thread && (
         <div className="flex flex-1 overflow-hidden">
           {/* Left: message timeline (60%) */}
@@ -387,6 +560,7 @@ export default function ThreadWorkspace() {
                   onClick={() => {
                     setSelectedMessageId(isSelected ? null : msgKey)
                     setAgentRunResult(null)
+                    setGoldenSaved(false)
                   }}
                   className={`px-4 py-3.5 border-b border-gray-100 cursor-pointer transition-colors ${
                     isSelected
@@ -502,22 +676,78 @@ export default function ThreadWorkspace() {
 
                 {/* Agent trace */}
                 {latestRun && (
-                  <Section title="Agent trace">
+                  <Section
+                    title="Agent trace"
+                    action={
+                      (latestRun.agent_run_id ?? latestRun.id) && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setAuditTarget({
+                              type: 'agent_run',
+                              id: String(latestRun.agent_run_id ?? latestRun.id),
+                              label: `Run (${latestRun.mode ?? 'live'})`,
+                            })
+                          }
+                          className="text-[11px] text-gray-500 hover:text-gray-900 underline"
+                        >
+                          Audit Log
+                        </button>
+                      )
+                    }
+                  >
                     <AgentRunPanel run={latestRun} />
                   </Section>
                 )}
 
                 {/* Draft */}
                 {latestDraft && (
-                  <Section title="Draft reply">
+                  <Section
+                    title="Draft reply"
+                    action={
+                      (latestDraft.draft_id ?? latestDraft.id) && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setAuditTarget({
+                              type: 'draft',
+                              id: String(latestDraft.draft_id ?? latestDraft.id),
+                              label: `Draft (${latestDraft.status})`,
+                            })
+                          }
+                          className="text-[11px] text-gray-500 hover:text-gray-900 underline"
+                        >
+                          Audit Log
+                        </button>
+                      )
+                    }
+                  >
                     <DraftPanel
                       draft={latestDraft}
-                      onApprove={(id) => approveMutation.mutate(id)}
-                      onEdit={(id, content) =>
-                        editMutation.mutate({ draftId: id, content })
+                      auditReport={
+                        latestDraft.audit_report ?? latestRun?.audit_summary
+                      }
+                      onApprove={(id, options) =>
+                        approveMutation.mutate({ draftId: id, options })
+                      }
+                      onEdit={(id, originalBody, content) =>
+                        editMutation.mutate({
+                          draftId: id,
+                          originalBody,
+                          content,
+                        })
                       }
                       approving={approveMutation.isPending}
                       editing={editMutation.isPending}
+                      approveError={
+                        approveMutation.isError
+                          ? (approveMutation.error as any)?.response?.data?.detail
+                              ?.message ??
+                            (approveMutation.error as any)?.message ??
+                            'Approval failed.'
+                          : null
+                      }
+                      goldenSaved={goldenSaved}
                     />
                   </Section>
                 )}
@@ -526,17 +756,35 @@ export default function ThreadWorkspace() {
                 {activeMessage?.tickets && activeMessage.tickets.length > 0 && (
                   <Section title={`Tickets (${activeMessage.tickets.length})`}>
                     <div className="space-y-2">
-                      {activeMessage.tickets.map((t) => (
-                        <div
-                          key={t.ticket_id ?? t.id}
-                          className="text-xs border-l-2 border-gray-300 pl-2.5 py-0.5"
-                        >
-                          <p className="font-medium text-gray-700">{t.title}</p>
-                          <p className="text-gray-400 capitalize mt-0.5">
-                            {t.ticket_type} &middot; {t.priority} &middot; {t.status}
-                          </p>
-                        </div>
-                      ))}
+                      {activeMessage.tickets.map((t) => {
+                        const tid = String(t.ticket_id ?? t.id)
+                        return (
+                          <div
+                            key={tid}
+                            className="text-xs border-l-2 border-gray-300 pl-2.5 py-0.5 flex items-start justify-between gap-2"
+                          >
+                            <div>
+                              <p className="font-medium text-gray-700">{t.title}</p>
+                              <p className="text-gray-400 capitalize mt-0.5">
+                                {(t.assignee_queue ?? t.ticket_type ?? 'ops').replace(/_/g, ' ')} &middot; {t.status}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setAuditTarget({
+                                  type: 'ticket',
+                                  id: tid,
+                                  label: t.title,
+                                })
+                              }
+                              className="text-[11px] text-gray-500 hover:text-gray-900 underline flex-shrink-0"
+                            >
+                              Audit
+                            </button>
+                          </div>
+                        )
+                      })}
                     </div>
                   </Section>
                 )}
@@ -545,18 +793,38 @@ export default function ThreadWorkspace() {
                 {activeMessage?.escalations && activeMessage.escalations.length > 0 && (
                   <Section title={`Escalations (${activeMessage.escalations.length})`}>
                     <div className="space-y-2">
-                      {activeMessage.escalations.map((e) => (
-                        <div
-                          key={e.escalation_id ?? e.id}
-                          className="text-xs border-l-2 border-amber-400 pl-2.5 py-0.5"
-                        >
-                          <p className="font-medium text-gray-700">{e.reason}</p>
-                          <p className="text-gray-400 capitalize mt-0.5">
-                            Priority: {e.priority ?? e.level ?? 'medium'} &middot;{' '}
-                            {e.status}
-                          </p>
-                        </div>
-                      ))}
+                      {activeMessage.escalations.map((e) => {
+                        const eid = String(e.escalation_id ?? e.id)
+                        return (
+                          <div
+                            key={eid}
+                            className="text-xs border-l-2 border-amber-400 pl-2.5 py-0.5 flex items-start justify-between gap-2"
+                          >
+                            <div>
+                              <p className="font-medium text-gray-700">
+                                {e.brief ?? e.reason}
+                              </p>
+                              <p className="text-gray-400 capitalize mt-0.5">
+                                Priority: {e.priority ?? e.level ?? 'medium'} &middot;{' '}
+                                {e.status}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setAuditTarget({
+                                  type: 'escalation',
+                                  id: eid,
+                                  label: `${e.priority ?? 'medium'} escalation`,
+                                })
+                              }
+                              className="text-[11px] text-gray-500 hover:text-gray-900 underline flex-shrink-0"
+                            >
+                              Audit
+                            </button>
+                          </div>
+                        )
+                      })}
                     </div>
                   </Section>
                 )}
@@ -565,20 +833,38 @@ export default function ThreadWorkspace() {
                 {activeMessage?.legal_flags && activeMessage.legal_flags.length > 0 && (
                   <Section title={`Legal flags (${activeMessage.legal_flags.length})`}>
                     <div className="space-y-2">
-                      {activeMessage.legal_flags.map((f) => (
-                        <div
-                          key={f.legal_flag_id ?? f.id}
-                          className="text-xs border-l-2 border-red-400 pl-2.5 py-0.5"
-                        >
-                          <p className="font-medium text-gray-700">
-                            {f.issue_type ?? f.flag_type}
-                          </p>
-                          <p className="text-gray-400 mt-0.5">
-                            {f.summary ?? f.description} &middot; Status:{' '}
-                            {f.legal_status ?? f.status}
-                          </p>
-                        </div>
-                      ))}
+                      {activeMessage.legal_flags.map((f) => {
+                        const fid = String(f.legal_flag_id ?? f.id)
+                        return (
+                          <div
+                            key={fid}
+                            className="text-xs border-l-2 border-red-400 pl-2.5 py-0.5 flex items-start justify-between gap-2"
+                          >
+                            <div>
+                              <p className="font-medium text-gray-700">
+                                {f.issue_type ?? f.flag_type}
+                              </p>
+                              <p className="text-gray-400 mt-0.5">
+                                {f.summary ?? f.description} &middot; Status:{' '}
+                                {f.legal_status ?? f.status}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setAuditTarget({
+                                  type: 'legal_flag',
+                                  id: fid,
+                                  label: `${f.issue_type ?? 'legal'} flag`,
+                                })
+                              }
+                              className="text-[11px] text-gray-500 hover:text-gray-900 underline flex-shrink-0"
+                            >
+                              Audit
+                            </button>
+                          </div>
+                        )
+                      })}
                     </div>
                   </Section>
                 )}
@@ -586,6 +872,30 @@ export default function ThreadWorkspace() {
             )}
           </div>
         </div>
+      )}
+      {diffPrompt && (
+        <DraftDiffModal
+          originalDraft={diffPrompt.originalDraft}
+          editedDraft={diffPrompt.editedDraft}
+          saving={captureMutation.isPending}
+          errorMessage={
+            captureMutation.isError
+              ? (captureMutation.error as any)?.response?.data?.detail?.message ??
+                (captureMutation.error as any)?.message ??
+                'Failed to save Golden Example.'
+              : null
+          }
+          onCapture={(tag) => captureMutation.mutate(tag)}
+          onSkip={() => setDiffPrompt(null)}
+        />
+      )}
+      {auditTarget && (
+        <AuditLogModal
+          entityType={auditTarget.type}
+          entityId={auditTarget.id}
+          label={auditTarget.label}
+          onClose={() => setAuditTarget(null)}
+        />
       )}
     </div>
   )

@@ -11,18 +11,22 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime, timezone
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
+import uuid as _uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.agent.critic import audit_draft
 from app.core.security import get_current_user
 from app.database import get_db
 from app.models.agent import AgentRun, Draft, Escalation, LegalFlag, Ticket
+from app.models.audit import AuditLog
 from app.models.email import Message
 from app.models.intelligence import Classification
+from app.models.knowledge import KBChunk, KBDocument
 
 logger = logging.getLogger(__name__)
 
@@ -68,6 +72,7 @@ class AgentRunResponse(BaseModel):
     outcome: str
     tool_calls_count: int
     trace: list | None
+    audit_summary: dict[str, Any] | None = None
     created_at: str = ""
 
 
@@ -79,6 +84,7 @@ class AgentRunDetailResponse(BaseModel):
     outcome: str
     tool_calls_count: int
     trace: list | None
+    audit_summary: dict[str, Any] | None = None
     created_at: str
 
 
@@ -87,12 +93,51 @@ class DraftUpdateRequest(BaseModel):
     body: str = Field(..., min_length=1, description="New draft body text.")
 
 
+class DraftApproveRequest(BaseModel):
+    """Optional body for POST /drafts/{draft_id}/approve."""
+    override_audit: bool = Field(
+        default=False,
+        description="Explicit operator override when Critic audit flags soft-lock.",
+    )
+    override_reason: str | None = Field(
+        default=None,
+        max_length=500,
+        description="Optional operator rationale for overriding soft-lock.",
+    )
+
+
 class DraftApproveResponse(BaseModel):
     draft_id: str
     status: str
     approved_by: str
     approved_at: str
     message: str
+
+
+async def _extract_audit_summary(db: AsyncSession, agent_run: AgentRun) -> dict[str, Any] | None:
+    """Return the Critic audit summary from the run's draft or trace."""
+    draft_res = await db.execute(
+        select(Draft)
+        .where(Draft.agent_run_id == agent_run.id)
+        .order_by(desc(Draft.created_at))
+        .limit(1)
+    )
+    draft = draft_res.scalar_one_or_none()
+    if draft and draft.audit_report:
+        return {
+            "draft_id": str(draft.id),
+            **draft.audit_report,
+        }
+
+    for step in reversed(agent_run.trace or []):
+        if step.get("action") == "draft_reply" and isinstance(step.get("observation"), dict):
+            obs_data = step["observation"].get("data") or {}
+            if isinstance(obs_data, dict) and obs_data.get("audit_report"):
+                return {
+                    "draft_id": obs_data.get("draft_id"),
+                    **obs_data["audit_report"],
+                }
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -199,12 +244,15 @@ async def trigger_agent_run(
             },
         )
 
+    audit_summary = await _extract_audit_summary(db, agent_run)
+
     return AgentRunResponse(
         agent_run_id=str(agent_run.id),
         mode=agent_run.mode,
         outcome=agent_run.outcome,
         tool_calls_count=agent_run.tool_calls_count,
         trace=agent_run.trace,
+        audit_summary=audit_summary,
         created_at=agent_run.created_at.isoformat() if agent_run.created_at else "",
     )
 
@@ -258,6 +306,8 @@ async def get_agent_run(
             },
         )
 
+    audit_summary = await _extract_audit_summary(db, run)
+
     return AgentRunDetailResponse(
         agent_run_id=str(run.id),
         message_id=str(run.message_id),
@@ -266,6 +316,7 @@ async def get_agent_run(
         outcome=run.outcome,
         tool_calls_count=run.tool_calls_count,
         trace=run.trace,
+        audit_summary=audit_summary,
         created_at=run.created_at.isoformat(),
     )
 
@@ -334,6 +385,75 @@ async def update_draft(
 
     draft.body = body.body
     draft.updated_at = datetime.now(timezone.utc)
+
+    # Re-run Critic audit on operator-edited draft body
+    msg_res = await db.execute(select(Message).where(Message.id == draft.message_id))
+    msg = msg_res.scalar_one_or_none()
+    cls_res = await db.execute(
+        select(Classification)
+        .where(Classification.message_id == draft.message_id)
+        .order_by(desc(Classification.created_at))
+        .limit(1)
+    )
+    latest_cls = cls_res.scalar_one_or_none()
+
+    policy_chunks: list[dict[str, Any]] = []
+    chunk_ids = []
+    for c in draft.citations or []:
+        if isinstance(c, dict) and c.get("chunk_id"):
+            try:
+                chunk_ids.append(_uuid.UUID(str(c["chunk_id"])))
+            except ValueError:
+                continue
+
+    if chunk_ids:
+        chunk_rows = await db.execute(
+            select(
+                KBChunk.id.label("chunk_id"),
+                KBChunk.document_id,
+                KBDocument.title,
+                KBChunk.content.label("excerpt"),
+            )
+            .join(KBDocument, KBChunk.document_id == KBDocument.id)
+            .where(KBChunk.id.in_(chunk_ids))
+        )
+        policy_chunks = [
+            {
+                "chunk_id": str(r.chunk_id),
+                "document_id": str(r.document_id),
+                "title": r.title,
+                "excerpt": r.excerpt,
+            }
+            for r in chunk_rows.fetchall()
+        ]
+
+    report = await audit_draft(
+        message_context={
+            "sender_email": msg.sender_email if msg else "",
+            "subject": msg.subject if msg else "",
+            "body": msg.body_sanitized if msg else "",
+            "urgency": latest_cls.urgency if latest_cls else "medium",
+            "category": latest_cls.category if latest_cls else "general_inquiry",
+        },
+        draft_body=draft.body,
+        policy_chunks=policy_chunks,
+        citations=draft.citations or [],
+    )
+    draft.audit_report = report.model_dump()
+    db.add(
+        AuditLog(
+            actor_id=current_user.id,
+            actor_email=current_user.email,
+            action="draft.edited",
+            entity_type="draft",
+            entity_id=draft.id,
+            change_metadata={
+                "message_id": str(draft.message_id),
+                "grounding_score": report.grounding_score,
+                "hallucination_risk": report.hallucination_risk,
+            },
+        )
+    )
     await db.flush()
 
     return {
@@ -343,6 +463,7 @@ async def update_draft(
         "body": draft.body,
         "tone": draft.tone,
         "citations": draft.citations,
+        "audit_report": draft.audit_report,
         "status": draft.status,
         "approved_by": str(draft.approved_by) if draft.approved_by else None,
         "approved_at": draft.approved_at.isoformat() if draft.approved_at else None,
@@ -363,11 +484,14 @@ async def update_draft(
     description=(
         "Approves a draft reply for simulated send. "
         "SAFETY: Drafts linked to messages classified as 'critical' urgency are blocked "
-        "from approval and must be escalated instead."
+        "from approval and must be escalated instead. "
+        "Soft-lock: Drafts with Grounding Score < 70% or High Hallucination Risk require "
+        "an operator edit or explicit override_audit=true."
     ),
 )
 async def approve_draft(
     draft_id: str,
+    body: DraftApproveRequest | None = Body(default=None),
     db: Annotated[AsyncSession, Depends(get_db)] = None,
     current_user: Annotated[object, Depends(get_current_user)] = None,
 ) -> DraftApproveResponse:
@@ -377,11 +501,12 @@ async def approve_draft(
     Sets draft.status = 'approved' and records the approver and timestamp.
     Blocks approval if the related message's latest classification has
     urgency == 'critical' (returns 403).
+    Enforces soft-lock if audit_report.requires_override is True and
+    override_audit is not set (returns 422).
     """
     _require_operator_or_supervisor(current_user)
 
     try:
-        import uuid as _uuid
         draft_uuid = _uuid.UUID(draft_id)
     except ValueError:
         raise HTTPException(
@@ -427,12 +552,61 @@ async def approve_draft(
             },
         )
 
+    # --- Soft-lock check: require edit or explicit override if Critic flagged -
+    audit = draft.audit_report or {}
+    needs_override = bool(
+        audit.get("requires_override")
+        or (isinstance(audit.get("grounding_score"), (int, float)) and audit["grounding_score"] < 70)
+        or str(audit.get("hallucination_risk", "")).lower() == "high"
+    )
+    override_requested = bool(body and body.override_audit)
+    if needs_override and not override_requested:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={
+                "error_code": "audit_soft_lock",
+                "message": (
+                    "Draft failed compliance/grounding audit threshold "
+                    "(Grounding Score < 70% or High Hallucination Risk). "
+                    "Edit the draft or check the explicit override confirmation."
+                ),
+                "details": {
+                    "grounding_score": audit.get("grounding_score"),
+                    "hallucination_risk": audit.get("hallucination_risk"),
+                },
+            },
+        )
+
     # --- Approve ------------------------------------------------------------
     now = datetime.now(timezone.utc)
     draft.status = "approved"
     draft.approved_by = current_user.id
     draft.approved_at = now
     draft.updated_at = now
+    if override_requested and isinstance(draft.audit_report, dict):
+        draft.audit_report = {
+            **draft.audit_report,
+            "override_used": True,
+            "override_by": current_user.email,
+            "override_reason": body.override_reason if body else None,
+            "override_at": now.isoformat(),
+        }
+
+    db.add(
+        AuditLog(
+            actor_id=current_user.id,
+            actor_email=current_user.email,
+            action="draft.approved_with_override" if override_requested else "draft.approved",
+            entity_type="draft",
+            entity_id=draft.id,
+            change_metadata={
+                "message_id": str(draft.message_id),
+                "override_audit": override_requested,
+                "override_reason": body.override_reason if body else None,
+                "grounding_score": audit.get("grounding_score"),
+            },
+        )
+    )
     await db.flush()
 
     return DraftApproveResponse(
@@ -467,7 +641,11 @@ async def list_tickets(
 
     Returns a paginated list of Ticket rows. Any authenticated user may call this.
     """
-    query = select(Ticket).order_by(desc(Ticket.created_at))
+    query = (
+        select(Ticket, Message.thread_id)
+        .outerjoin(Message, Ticket.source_message_id == Message.id)
+        .order_by(desc(Ticket.created_at))
+    )
 
     if status_filter is not None:
         query = query.where(Ticket.status == status_filter)
@@ -476,13 +654,14 @@ async def list_tickets(
 
     query = query.limit(limit).offset(offset)
     result = await db.execute(query)
-    tickets = result.scalars().all()
+    rows = result.fetchall()
 
     return {
         "tickets": [
             {
                 "id": str(t.id),
                 "source_message_id": str(t.source_message_id),
+                "thread_id": str(thread_id) if thread_id else None,
                 "agent_run_id": str(t.agent_run_id) if t.agent_run_id else None,
                 "assignee_queue": t.assignee_queue,
                 "title": t.title,
@@ -491,11 +670,62 @@ async def list_tickets(
                 "created_at": t.created_at.isoformat(),
                 "updated_at": t.updated_at.isoformat(),
             }
-            for t in tickets
+            for t, thread_id in rows
         ],
         "limit": limit,
         "offset": offset,
-        "count": len(tickets),
+        "count": len(rows),
+    }
+
+
+class TicketPatchRequest(BaseModel):
+    status: Literal["open", "in_progress", "resolved"]
+
+
+@router.patch(
+    "/tickets/{ticket_id}",
+    summary="Update ticket status",
+    description="Updates the status of a support ticket. Requires Operator or Supervisor.",
+)
+async def update_ticket_status(
+    ticket_id: str,
+    body: TicketPatchRequest,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[object, Depends(get_current_user)],
+) -> dict:
+    _require_operator_or_supervisor(current_user)
+    try:
+        t_uuid = _uuid.UUID(ticket_id)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"error_code": "ticket_not_found", "message": f"Ticket '{ticket_id}' not found.", "details": {}},
+        )
+    res = await db.execute(select(Ticket).where(Ticket.id == t_uuid))
+    ticket = res.scalar_one_or_none()
+    if ticket is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"error_code": "ticket_not_found", "message": f"Ticket '{ticket_id}' not found.", "details": {}},
+        )
+    prev_status = ticket.status
+    ticket.status = body.status
+    ticket.updated_at = datetime.now(timezone.utc)
+    db.add(
+        AuditLog(
+            actor_id=current_user.id,
+            actor_email=current_user.email,
+            action=f"ticket.{body.status}",
+            entity_type="ticket",
+            entity_id=ticket.id,
+            change_metadata={"previous_status": prev_status, "new_status": body.status},
+        )
+    )
+    await db.flush()
+    return {
+        "id": str(ticket.id),
+        "status": ticket.status,
+        "updated_at": ticket.updated_at.isoformat(),
     }
 
 
@@ -523,7 +753,11 @@ async def list_escalations(
 
     Returns a paginated list of Escalation rows. Any authenticated user may call this.
     """
-    query = select(Escalation).order_by(desc(Escalation.created_at))
+    query = (
+        select(Escalation, Message.thread_id)
+        .outerjoin(Message, Escalation.source_message_id == Message.id)
+        .order_by(desc(Escalation.created_at))
+    )
 
     if status_filter is not None:
         query = query.where(Escalation.status == status_filter)
@@ -534,13 +768,14 @@ async def list_escalations(
 
     query = query.limit(limit).offset(offset)
     result = await db.execute(query)
-    escalations = result.scalars().all()
+    rows = result.fetchall()
 
     return {
         "escalations": [
             {
                 "id": str(e.id),
                 "source_message_id": str(e.source_message_id),
+                "thread_id": str(thread_id) if thread_id else None,
                 "agent_run_id": str(e.agent_run_id) if e.agent_run_id else None,
                 "queue": e.queue,
                 "priority": e.priority,
@@ -552,11 +787,89 @@ async def list_escalations(
                 "created_at": e.created_at.isoformat(),
                 "updated_at": e.updated_at.isoformat(),
             }
-            for e in escalations
+            for e, thread_id in rows
         ],
         "limit": limit,
         "offset": offset,
-        "count": len(escalations),
+        "count": len(rows),
+    }
+
+
+class EscalationPatchRequest(BaseModel):
+    status: Literal["open", "in_progress", "resolved"]
+    resolution_notes: str | None = Field(default=None, max_length=2000)
+
+
+@router.patch(
+    "/escalations/{escalation_id}",
+    summary="Update or resolve an escalation",
+    description="High/Critical escalations require Supervisor role to resolve.",
+)
+async def update_escalation(
+    escalation_id: str,
+    body: EscalationPatchRequest,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[object, Depends(get_current_user)],
+) -> dict:
+    _require_operator_or_supervisor(current_user)
+    try:
+        esc_uuid = _uuid.UUID(escalation_id)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"error_code": "escalation_not_found", "message": f"Escalation '{escalation_id}' not found.", "details": {}},
+        )
+    res = await db.execute(select(Escalation).where(Escalation.id == esc_uuid))
+    esc = res.scalar_one_or_none()
+    if esc is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"error_code": "escalation_not_found", "message": f"Escalation '{escalation_id}' not found.", "details": {}},
+        )
+
+    if body.status == "resolved" and esc.priority in {"high", "critical"} and current_user.role != "supervisor":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "error_code": "supervisor_required",
+                "message": "Supervisor role is required to resolve High or Critical escalations.",
+                "details": {"priority": esc.priority, "current_role": current_user.role},
+            },
+        )
+
+    now = datetime.now(timezone.utc)
+    prev_status = esc.status
+    esc.status = body.status
+    esc.updated_at = now
+    if body.resolution_notes is not None:
+        esc.resolution_notes = body.resolution_notes
+    if body.status == "resolved":
+        esc.resolved_by = current_user.id
+        esc.resolved_at = now
+
+    db.add(
+        AuditLog(
+            actor_id=current_user.id,
+            actor_email=current_user.email,
+            action=f"escalation.{body.status}",
+            entity_type="escalation",
+            entity_id=esc.id,
+            change_metadata={
+                "previous_status": prev_status,
+                "new_status": body.status,
+                "priority": esc.priority,
+                "resolution_notes": body.resolution_notes,
+            },
+        )
+    )
+    await db.flush()
+    return {
+        "id": str(esc.id),
+        "status": esc.status,
+        "resolved_by": str(esc.resolved_by) if esc.resolved_by else None,
+        "resolved_at": esc.resolved_at.isoformat() if esc.resolved_at else None,
+        "resolution_notes": esc.resolution_notes,
+        "updated_at": esc.updated_at.isoformat(),
     }
 
 
@@ -583,7 +896,11 @@ async def list_legal_flags(
 
     Returns a paginated list of LegalFlag rows. Any authenticated user may call this.
     """
-    query = select(LegalFlag).order_by(desc(LegalFlag.created_at))
+    query = (
+        select(LegalFlag, Message.thread_id)
+        .outerjoin(Message, LegalFlag.source_message_id == Message.id)
+        .order_by(desc(LegalFlag.created_at))
+    )
 
     if legal_status is not None:
         query = query.where(LegalFlag.legal_status == legal_status)
@@ -592,13 +909,14 @@ async def list_legal_flags(
 
     query = query.limit(limit).offset(offset)
     result = await db.execute(query)
-    flags = result.scalars().all()
+    rows = result.fetchall()
 
     return {
         "legal_flags": [
             {
                 "id": str(f.id),
                 "source_message_id": str(f.source_message_id),
+                "thread_id": str(thread_id) if thread_id else None,
                 "agent_run_id": str(f.agent_run_id) if f.agent_run_id else None,
                 "issue_type": f.issue_type,
                 "summary": f.summary,
@@ -608,9 +926,76 @@ async def list_legal_flags(
                 "created_at": f.created_at.isoformat(),
                 "updated_at": f.updated_at.isoformat(),
             }
-            for f in flags
+            for f, thread_id in rows
         ],
         "limit": limit,
         "offset": offset,
-        "count": len(flags),
+        "count": len(rows),
+    }
+
+
+class LegalFlagPatchRequest(BaseModel):
+    legal_status: Literal["open", "under_review", "resolved"]
+
+
+@router.patch(
+    "/legal-flags/{legal_flag_id}",
+    summary="Update or resolve a legal flag",
+    description="Requires Supervisor role to update/resolve legal compliance records.",
+)
+async def update_legal_flag(
+    legal_flag_id: str,
+    body: LegalFlagPatchRequest,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[object, Depends(get_current_user)],
+) -> dict:
+    if current_user.role != "supervisor":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "error_code": "supervisor_required",
+                "message": "Supervisor role is required to update legal flags.",
+                "details": {"current_role": current_user.role},
+            },
+        )
+    try:
+        lf_uuid = _uuid.UUID(legal_flag_id)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"error_code": "legal_flag_not_found", "message": f"LegalFlag '{legal_flag_id}' not found.", "details": {}},
+        )
+    res = await db.execute(select(LegalFlag).where(LegalFlag.id == lf_uuid))
+    flag = res.scalar_one_or_none()
+    if flag is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"error_code": "legal_flag_not_found", "message": f"LegalFlag '{legal_flag_id}' not found.", "details": {}},
+        )
+
+    now = datetime.now(timezone.utc)
+    prev_status = flag.legal_status
+    flag.legal_status = body.legal_status
+    flag.updated_at = now
+    if body.legal_status == "resolved":
+        flag.resolved_by = current_user.id
+        flag.resolved_at = now
+
+    db.add(
+        AuditLog(
+            actor_id=current_user.id,
+            actor_email=current_user.email,
+            action=f"legal_flag.{body.legal_status}",
+            entity_type="legal_flag",
+            entity_id=flag.id,
+            change_metadata={"previous_status": prev_status, "new_status": body.legal_status, "issue_type": flag.issue_type},
+        )
+    )
+    await db.flush()
+    return {
+        "id": str(flag.id),
+        "legal_status": flag.legal_status,
+        "resolved_by": str(flag.resolved_by) if flag.resolved_by else None,
+        "resolved_at": flag.resolved_at.isoformat() if flag.resolved_at else None,
+        "updated_at": flag.updated_at.isoformat(),
     }

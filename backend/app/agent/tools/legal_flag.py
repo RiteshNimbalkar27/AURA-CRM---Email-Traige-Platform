@@ -18,6 +18,7 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.agent import LegalFlag
+from app.models.audit import AuditLog
 
 logger = logging.getLogger(__name__)
 
@@ -121,6 +122,20 @@ def make_flag_for_legal(
                 db.add(legal_flag)
                 await db.flush()
                 legal_flag_id = str(legal_flag.id)
+                db.add(
+                    AuditLog(
+                        actor_id=None,
+                        actor_email="system@aura.agent",
+                        action="legal_flag.created",
+                        entity_type="legal_flag",
+                        entity_id=legal_flag.id,
+                        change_metadata={
+                            "agent_run_id": str(agent_run_id),
+                            "issue_type": issue_type,
+                        },
+                    )
+                )
+                await db.flush()
                 logger.info(
                     "flag_for_legal: persisted LegalFlag id=%s "
                     "issue_type=%s message_id=%s",

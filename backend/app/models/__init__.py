@@ -10,6 +10,7 @@ from app.models.knowledge import KBDocument, KBChunk, RAGRetrieval
 from app.models.agent import AgentRun, Draft, Ticket, Escalation, LegalFlag
 from app.models.web import MarketIntelCache
 from app.models.audit import AuditLog
+from app.models.golden_memory import GoldenExample
 
 __all__ = [
     "User",
@@ -28,4 +29,5 @@ __all__ = [
     "LegalFlag",
     "MarketIntelCache",
     "AuditLog",
+    "GoldenExample",
 ]

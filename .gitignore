@@ -22,6 +22,7 @@ node_modules/
 dist/
 .next/
 .vite/
+*.tsbuildinfo
 
 # Understand Anything temp files
 .ua/tmp/
@@ -46,5 +47,6 @@ dist/
 
 # Pytest
 .pytest_cache/
+.benchmarks/
 .coverage
 htmlcov/
